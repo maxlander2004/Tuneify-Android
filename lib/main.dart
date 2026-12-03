@@ -187,7 +187,7 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
         if (!isUpdateChecked && kReleaseMode) {
           SchedulerBinding.instance.addPostFrameCallback((_) {
             if (!offlineMode.value) {
-              checkAppUpdates();
+              unawaited(checkAppUpdatesIfNeeded());
             }
             isUpdateChecked = true;
           });
@@ -213,6 +213,9 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(LocalSyncService.instance.syncOnResume());
+      if (shouldWeCheckUpdates.value == true && !offlineMode.value) {
+        unawaited(checkAppUpdatesIfNeeded());
+      }
     }
     super.didChangeAppLifecycleState(state);
     // Persist listening stats when the app leaves the foreground. This is the
@@ -492,6 +495,7 @@ void handleIncomingLink(Uri? uri) async {
     final isDuplicate = PlaylistUtils.playlistExists(
       playlist,
       incomingYtids,
+      userCustomPlaylists.value,
       userCustomPlaylists.value,
     );
 
