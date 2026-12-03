@@ -73,3 +73,6 @@ flutter:
     - family: paytoneOne
       fonts:
         - asset: assets/fonts/paytone/PaytoneOne-Regular.ttf
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/figtree/Figtree.ttf
