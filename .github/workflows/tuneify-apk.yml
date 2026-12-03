@@ -1,0 +1,44 @@
+name: Build Tuneify APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Tuneify APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '17.x'
+
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - run: flutter pub get
+
+      - run: flutter build apk --debug --flavor github
+
+      - name: Rename the APK
+        run: cp build/app/outputs/flutter-apk/app-github-debug.apk Tuneify.apk
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Tuneify-APK
+          path: Tuneify.apk
+          if-no-files-found: error
