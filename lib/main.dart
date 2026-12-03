@@ -496,7 +496,6 @@ void handleIncomingLink(Uri? uri) async {
       playlist,
       incomingYtids,
       userCustomPlaylists.value,
-      userCustomPlaylists.value,
     );
 
     if (isDuplicate) {

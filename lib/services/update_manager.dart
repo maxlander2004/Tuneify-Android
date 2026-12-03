@@ -64,13 +64,28 @@ Future<void> checkAppUpdates() async {
 
     if (releasesRequest.statusCode != 200) {
       logger.log(
-        'Fetch update API (releasesUrl) call returned status code ${response.statusCode}',
+        'Fetch update API (releasesUrl) call returned status code ${releasesRequest.statusCode}',
       );
       return;
     }
 
     final releasesResponse =
         json.decode(releasesRequest.body) as Map<String, dynamic>;
+
+    // Resolve the actual download URL from the release assets so the button
+    // works regardless of how the APK was named in the release. Falls back to
+    // the release page if no downloadable asset is present.
+    String? downloadUrl;
+    final assets = releasesResponse['assets'] as List<dynamic>? ?? const [];
+    for (final asset in assets) {
+      if (asset is! Map<String, dynamic>) continue;
+      final name = (asset['name'] ?? '').toString().toLowerCase();
+      if (name.endsWith('.apk') || name.endsWith('.zip')) {
+        downloadUrl = asset['browser_download_url']?.toString();
+        break;
+      }
+    }
+    downloadUrl ??= releasesResponse['html_url']?.toString();
 
     await showDialog(
       context: NavigationManager().context,
@@ -152,11 +167,12 @@ Future<void> checkAppUpdates() async {
               child: Text(context.l10n!.cancel),
             ),
             FilledButton.icon(
-              onPressed: () {
-                getDownloadUrl(map).then(
-                  (url) => {launchURL(Uri.parse(url)), Navigator.pop(context)},
-                );
-              },
+              onPressed: downloadUrl == null
+                  ? null
+                  : () {
+                      launchURL(Uri.parse(downloadUrl!));
+                      Navigator.pop(context);
+                    },
               icon: const Icon(FluentIcons.arrow_download_20_regular),
               label: Text(context.l10n!.download),
             ),
@@ -272,6 +288,32 @@ Future<String> getDownloadUrl(Map<String, dynamic> map) async {
 /// global `announcementURL` ValueNotifier. This does not trigger releases
 /// fetching or any update dialogs/downloads and is safe to call for F‑Droid
 /// builds where update prompts are not allowed.
+DateTime? _lastUpdateCheckAt;
+
+/// Throttled entry point used on app resume (and cold start) so updates are
+/// noticed promptly instead of only once per cold launch. Keeps the dialog
+/// from reappearing more than once every 6 hours.
+Future<void> checkAppUpdatesIfNeeded() async {
+  try {
+    if (!kReleaseMode || isFdroidBuild) return;
+    if (shouldWeCheckUpdates.value != true) return;
+    if (offlineMode.value) return;
+    final now = DateTime.now();
+    if (_lastUpdateCheckAt != null &&
+        now.difference(_lastUpdateCheckAt!) < const Duration(hours: 6)) {
+      return;
+    }
+    _lastUpdateCheckAt = now;
+    await checkAppUpdates();
+  } catch (e, stackTrace) {
+    logger.log(
+      'Error in checkAppUpdatesIfNeeded',
+      error: e,
+      stackTrace: stackTrace,
+    );
+  }
+}
+
 Future<void> fetchAnnouncementOnly() async {
   try {
     final response = await http.get(Uri.parse(checkUrl));
