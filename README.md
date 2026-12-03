@@ -16,6 +16,14 @@ and in the notification shade.
 
 ## Install (Android 7.0 and newer)
 
+**Download:** [Tuneify-1.0.0.apk](https://github.com/maxlander2004/Tuneify-Android/releases/download/v1.0.0/Tuneify-1.0.0.apk) (about 110 MB, works on every phone)
+
+1. Tap the link above on your phone, or open the **Releases** page of this repository.
+2. Open the downloaded file and allow "install unknown apps" when Android asks.
+3. Open Tuneify, search a song and press play. Press Home or lock the phone — the music keeps going.
+
+Builds from the **Actions** tab work too:
+
 1. Open the **Actions** tab of this repository.
 2. Open the newest green **Build Tuneify APK** run.
 3. Download the **Tuneify-APK** artifact and unzip it to get `Tuneify.apk`.
