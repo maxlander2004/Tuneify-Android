@@ -106,9 +106,25 @@ String playlistSortSetting = Hive.box('settings')
 String offlineSortSetting = Hive.box('settings')
     .get('offlineSortType', defaultValue: OfflineSortType.default_.name);
 
-Color primaryColorSetting = Color(
-  Hive.box('settings').get('accentColor', defaultValue: 0xff91cef4),
-);
+Color primaryColorSetting = _restoreAccentColor();
+
+// Moves an untouched old accent (sky blue / spring green) to Spotify green, so
+// an existing install picks up the new look without stealing a chosen colour.
+Color _restoreAccentColor() {
+  final settings = Hive.box('settings');
+  var accent = Color(
+    settings.get('accentColor', defaultValue: 0xff1ed760) as int,
+  );
+  const migrationKey = 'spotifyAccentApplied';
+  if (!(settings.get(migrationKey, defaultValue: false) as bool)) {
+    if (accent.toARGB32() == 0xff91cef4 || accent.toARGB32() == 0xff00fa9a) {
+      accent = const Color(0xFF1ED760);
+      settings.put('accentColor', 0xff1ed760);
+    }
+    settings.put(migrationKey, true);
+  }
+  return accent;
+}
 
 final shuffleNotifier = ValueNotifier<bool>(
   Hive.box('settings').get('shuffleEnabled', defaultValue: false),

@@ -31,7 +31,7 @@ class PlaylistCube extends StatelessWidget {
     this.playlistData,
     this.cubeIcon = FluentIcons.text_bullet_list_24_filled,
     this.size = 220,
-    this.borderRadius = 16,
+    this.borderRadius = 8,
     this.showTypeLabel = true,
   });
 
@@ -72,15 +72,15 @@ class PlaylistCube extends StatelessWidget {
     final isAlbum = playlist['isAlbum'] == true;
     return Container(
       decoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.black.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(4),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       child: Text(
         isAlbum ? context.l10n!.album : context.l10n!.playlist,
         style: TextStyle(
-          color: colorScheme.onPrimaryContainer,
-          fontSize: 11,
+          color: colorScheme.onSurface,
+          fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.4,
         ),

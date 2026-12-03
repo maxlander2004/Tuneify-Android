@@ -283,7 +283,7 @@ Future<void> _toggleSongOfflineStatus(
   } catch (e) {
     songDownloadStatus.value = false;
     songOfflineStatus.value = originalValue;
-    logger.log('Error toggling offline status', error: e);
+    logger.log('Error removing from offline status', error: e);
     if (context.mounted) {
       showToast(context, context.l10n!.error);
     }
@@ -434,17 +434,18 @@ class _SongBarState extends State<SongBar> {
         : widget.playCount;
 
     return Material(
-      color: widget.backgroundColor ?? colorScheme.surfaceContainerLow,
+      color: widget.backgroundColor ?? Colors.transparent,
       borderRadius: widget.borderRadius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: _handleSongTap,
+        hoverColor: Colors.white.withValues(alpha: 0.08),
         child: Padding(
           padding:
               widget.barPadding ??
               const EdgeInsetsDirectional.symmetric(
-                vertical: 10,
-                horizontal: 12,
+                vertical: 7,
+                horizontal: 8,
               ),
           child: Row(
             children: [
@@ -455,9 +456,9 @@ class _SongBarState extends State<SongBar> {
                     '${widget.rank}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: colorScheme.primary,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      color: colorScheme.onSurfaceVariant,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -465,7 +466,7 @@ class _SongBarState extends State<SongBar> {
               ],
 
               _buildAlbumArt(colorScheme),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
 
               Expanded(
                 child: _SongInfo(
@@ -481,7 +482,7 @@ class _SongBarState extends State<SongBar> {
                   padding: EdgeInsets.zero,
                   icon: Icon(
                     FluentIcons.add_circle_24_regular,
-                    color: colorScheme.primary,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                   tooltip: context.l10n!.addToPlaylist,
                   onPressed: widget.onAdd,
@@ -531,7 +532,7 @@ class _SongBarState extends State<SongBar> {
   }
 
   Widget _buildAlbumArt(ColorScheme colorScheme) {
-    const size = 52.0;
+    const size = 48.0;
     final isDurationAvailable =
         widget.showMusicDuration && widget.song['duration'] != null;
 
@@ -682,8 +683,9 @@ class _SongInfo extends StatelessWidget {
           title,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             fontSize: 15,
+            letterSpacing: -0.1,
             color: colorScheme.onSurface,
           ),
         ),
@@ -759,7 +761,7 @@ class _OfflineArtwork extends StatelessWidget {
       width: size,
       height: size,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(4),
         child: Stack(
           children: [
             Image.file(

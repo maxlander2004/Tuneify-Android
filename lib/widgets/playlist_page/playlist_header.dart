@@ -22,6 +22,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/theme/app_themes.dart';
 
 /// The metadata and actions below a playlist, album or artist hero.
 class PlaylistHeader extends StatelessWidget {
@@ -55,72 +56,61 @@ class PlaylistHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
+    final typeLabel = isArtist
+        ? context.l10n!.artist
+        : (isAlbum == true ? context.l10n!.album : context.l10n!.playlist);
+
+    final metaParts = <String>[
+      if (songsLength != null) '$songsLength ${context.l10n!.songs}',
+      if (monthlyListeners != null)
+        '$monthlyListeners ${context.l10n!.monthlyListeners}',
+    ];
+
     return Padding(
-      padding: EdgeInsets.fromLTRB(24, showTitle ? 20 : 0, 24, 8),
+      padding: EdgeInsets.fromLTRB(20, showTitle ? 4 : 0, 20, 4),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (showTitle) ...[
-            const SizedBox(height: 24),
+            const SizedBox(height: 8),
+            Text(
+              typeLabel.toUpperCase(),
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.4,
+                color: spotifyTextSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
               title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colorScheme.secondary,
-                letterSpacing: 0,
+              style: const TextStyle(
+                fontSize: 34,
+                height: 1.05,
+                fontWeight: FontWeight.w800,
+                color: spotifyText,
+                letterSpacing: -1.2,
               ),
               overflow: TextOverflow.ellipsis,
               maxLines: 2,
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.left,
             ),
             const SizedBox(height: 10),
           ] else
-            const SizedBox(height: 12),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              if (isArtist)
-                _Chip(
-                  icon: FluentIcons.person_16_regular,
-                  label: context.l10n!.artist,
-                  color: colorScheme.primaryContainer,
-                  onColor: colorScheme.onPrimaryContainer,
-                  theme: theme,
-                )
-              else if (isAlbum != null)
-                _Chip(
-                  icon: isAlbum!
-                      ? FluentIcons.cd_16_regular
-                      : FluentIcons.apps_list_24_regular,
-                  label: isAlbum!
-                      ? context.l10n!.album
-                      : context.l10n!.playlist,
-                  color: colorScheme.primaryContainer,
-                  onColor: colorScheme.onPrimaryContainer,
-                  theme: theme,
-                ),
-              if (songsLength != null)
-                _Chip(
-                  icon: FluentIcons.text_bullet_list_24_filled,
-                  label: '$songsLength ${context.l10n!.songs}',
-                  color: colorScheme.secondaryContainer,
-                  onColor: colorScheme.onSecondaryContainer,
-                  theme: theme,
-                ),
-              if (monthlyListeners != null)
-                _Chip(
-                  icon: FluentIcons.headphones_20_filled,
-                  label: '$monthlyListeners ${context.l10n!.monthlyListeners}',
-                  color: colorScheme.secondaryContainer,
-                  onColor: colorScheme.onSecondaryContainer,
-                  theme: theme,
-                ),
-            ],
-          ),
+            const SizedBox(height: 8),
+          if (metaParts.isNotEmpty)
+            Text(
+              metaParts.join('  •  '),
+              style: const TextStyle(
+                fontSize: 13,
+                color: spotifyTextSecondary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           if (description != null && description!.trim().isNotEmpty)
-            _Description(description!.trim()),
-          const SizedBox(height: 20),
+            _Description(description!.trim(), isArtist: isArtist),
+          const SizedBox(height: 10),
         ],
       ),
     );
@@ -129,9 +119,10 @@ class PlaylistHeader extends StatelessWidget {
 
 /// The artist biography, three lines until it is tapped.
 class _Description extends StatefulWidget {
-  const _Description(this.text);
+  const _Description(this.text, {this.isArtist = false});
 
   final String text;
+  final bool isArtist;
 
   @override
   State<_Description> createState() => _DescriptionState();
@@ -145,16 +136,17 @@ class _DescriptionState extends State<_Description> {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: 12),
       child: GestureDetector(
         onTap: () => setState(() => _isExpanded = !_isExpanded),
         child: Text(
           widget.text,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
-            height: 1.4,
+            height: 1.45,
+            fontSize: 13,
           ),
-          textAlign: TextAlign.center,
+          textAlign: TextAlign.left,
           maxLines: _isExpanded ? null : 3,
           overflow: _isExpanded ? TextOverflow.clip : TextOverflow.ellipsis,
         ),

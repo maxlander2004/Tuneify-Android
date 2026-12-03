@@ -329,19 +329,15 @@ class PlayerControlButtons extends StatelessWidget {
             value
                 ? FluentIcons.arrow_shuffle_24_filled
                 : FluentIcons.arrow_shuffle_off_24_regular,
-            color: value ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+            color: value ? colorScheme.primary : colorScheme.onSurfaceVariant,
           ),
           tooltip: context.l10n!.shuffle,
           iconSize: size,
           constraints: buttonConstraints,
           padding: buttonPadding,
           style: IconButton.styleFrom(
-            backgroundColor: value
-                ? colorScheme.primary
-                : colorScheme.surfaceContainerHighest,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            backgroundColor: Colors.transparent,
+            shape: const CircleBorder(),
           ),
           onPressed: () {
             audioHandler.setShuffleMode(
@@ -379,7 +375,7 @@ class PlayerControlButtons extends StatelessWidget {
                     ? FluentIcons.arrow_repeat_all_24_filled
                     : FluentIcons.arrow_repeat_all_off_24_regular,
                 color: isActive
-                    ? colorScheme.onPrimary
+                    ? colorScheme.primary
                     : colorScheme.onSurfaceVariant,
               ),
               tooltip: context.l10n!.repeat,
@@ -387,12 +383,8 @@ class PlayerControlButtons extends StatelessWidget {
               constraints: buttonConstraints,
               padding: buttonPadding,
               style: IconButton.styleFrom(
-                backgroundColor: isActive
-                    ? colorScheme.primary
-                    : colorScheme.surfaceContainerHighest,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                backgroundColor: Colors.transparent,
+                shape: const CircleBorder(),
               ),
               onPressed: () {
                 final AudioServiceRepeatMode newMode;
@@ -531,9 +523,9 @@ class _PlaybackControlButton extends StatelessWidget {
       iconSize: controlIconSize * 0.65,
       onPressed: isEnabled ? onPressed : null,
       style: IconButton.styleFrom(
-        backgroundColor: colorScheme.surfaceContainerHighest,
-        disabledBackgroundColor: colorScheme.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: Colors.transparent,
+        disabledBackgroundColor: Colors.transparent,
+        shape: const CircleBorder(),
         padding: buttonPadding,
         minimumSize: Size(minButtonSize, minButtonSize),
       ),

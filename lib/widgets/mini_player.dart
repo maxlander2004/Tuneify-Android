@@ -19,14 +19,13 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
-import 'dart:math' as math;
-
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/main.dart';
 import 'package:musify/models/position_data.dart';
 import 'package:musify/screens/now_playing_page.dart';
+import 'package:musify/theme/app_themes.dart';
 import 'package:musify/widgets/marquee.dart';
 import 'package:musify/widgets/song_artwork.dart';
 import 'package:rxdart/rxdart.dart';
@@ -47,10 +46,10 @@ final Stream<PositionData> _positionStream = audioHandler.positionDataStream
 class MiniPlayer extends StatelessWidget {
   const MiniPlayer({super.key});
 
-  static const double playerHeight = 72;
-  static const double _borderRadius = 20;
-  static const double _artworkSize = 52;
-  static const double _artworkRadius = 14;
+  static const double playerHeight = 64;
+  static const double _borderRadius = 8;
+  static const double _artworkSize = 48;
+  static const double _artworkRadius = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +130,6 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final metadata = widget.metadata;
 
     return GestureDetector(
@@ -147,44 +145,73 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
         curve: Curves.easeInOut,
         child: Container(
           height: MiniPlayer.playerHeight,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHigh,
+            color: spotifyElevated,
             borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
           ),
           clipBehavior: Clip.antiAlias,
-          child: Row(
+          child: Stack(
             children: [
-              _Artwork(metadata: metadata),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  switchInCurve: Curves.easeIn,
-                  switchOutCurve: Curves.easeOut,
-                  layoutBuilder: (current, previous) => Stack(
-                    alignment: Alignment.centerLeft,
-                    children: [...previous, if (current != null) current],
+              Row(
+                children: [
+                  const SizedBox(width: 8),
+                  _Artwork(metadata: metadata),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      switchInCurve: Curves.easeIn,
+                      switchOutCurve: Curves.easeOut,
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.centerLeft,
+                        children: [...previous, if (current != null) current],
+                      ),
+                      transitionBuilder: (child, animation) =>
+                          FadeTransition(opacity: animation, child: child),
+                      child: _Metadata(
+                        key: ValueKey(metadata.id),
+                        title: metadata.title,
+                        artist: metadata.artist,
+                      ),
+                    ),
                   ),
-                  transitionBuilder: (child, animation) =>
-                      FadeTransition(opacity: animation, child: child),
-                  child: _Metadata(
-                    key: ValueKey(metadata.id),
-                    title: metadata.title,
-                    artist: metadata.artist,
+                  _Controls(
+                    playbackState: widget.playbackState,
+                    fallbackDuration: metadata.duration,
+                    hasNext: widget.hasNext,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: RepaintBoundary(
+                  child: StreamBuilder<PositionData>(
+                    stream: _positionStream,
+                    builder: (context, snapshot) {
+                      final data = snapshot.data;
+                      final total = (data?.duration ?? Duration.zero) >
+                              Duration.zero
+                          ? data!.duration
+                          : (metadata.duration ?? Duration.zero);
+                      final progress = total > Duration.zero && data != null
+                          ? (data.position.inMilliseconds /
+                                    total.inMilliseconds)
+                                .clamp(0.0, 1.0)
+                          : 0.0;
+                      return LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 2,
+                        backgroundColor: Colors.white.withValues(alpha: 0.18),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          spotifyGreen,
+                        ),
+                      );
+                    },
                   ),
                 ),
-              ),
-              _Controls(
-                playbackState: widget.playbackState,
-                fallbackDuration: metadata.duration,
-                hasNext: widget.hasNext,
               ),
             ],
           ),
@@ -201,29 +228,13 @@ class _Artwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 12),
-      child: Hero(
-        tag: 'now_playing_artwork',
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(MiniPlayer._artworkRadius),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).colorScheme.shadow
-                    .withValues(alpha: 0.1),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: SongArtworkWidget(
-            metadata: metadata,
-            size: MiniPlayer._artworkSize,
-            errorWidgetIconSize: 24,
-            borderRadius: MiniPlayer._artworkRadius,
-          ),
-        ),
+    return Hero(
+      tag: 'now_playing_artwork',
+      child: SongArtworkWidget(
+        metadata: metadata,
+        size: MiniPlayer._artworkSize,
+        errorWidgetIconSize: 22,
+        borderRadius: MiniPlayer._artworkRadius,
       ),
     );
   }
@@ -237,7 +248,6 @@ class _Metadata extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final hasArtist = artist != null && artist!.isNotEmpty;
 
     return Padding(
@@ -255,11 +265,11 @@ class _Metadata extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: colorScheme.secondary,
-                fontSize: 15,
+              style: const TextStyle(
+                color: spotifyText,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0.1,
+                letterSpacing: -0.1,
               ),
             ),
           ),
@@ -269,9 +279,9 @@ class _Metadata extends StatelessWidget {
               artist!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: colorScheme.onSurfaceVariant,
-                fontSize: 13,
+              style: const TextStyle(
+                color: spotifyTextSecondary,
+                fontSize: 12,
               ),
             ),
           ],
@@ -297,17 +307,18 @@ class _Controls extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _PlayButton(
-          playbackState: playbackState,
-          fallbackDuration: fallbackDuration,
-        ),
+        _PlayButton(playbackState: playbackState),
         if (hasNext) ...[
-          const SizedBox(width: 8),
-          IconButton.filledTonal(
+          const SizedBox(width: 2),
+          IconButton(
             onPressed: audioHandler.skipToNext,
             splashColor: Colors.transparent,
             highlightColor: Colors.transparent,
-            icon: const Icon(FluentIcons.next_24_filled, size: 22),
+            icon: const Icon(
+              FluentIcons.next_24_filled,
+              size: 20,
+              color: spotifyTextSecondary,
+            ),
           ),
         ],
       ],
@@ -316,19 +327,14 @@ class _Controls extends StatelessWidget {
 }
 
 class _PlayButton extends StatelessWidget {
-  const _PlayButton({
-    required this.playbackState,
-    required this.fallbackDuration,
-  });
+  const _PlayButton({required this.playbackState});
 
-  static const double _size = 48;
+  static const double _size = 36;
 
   final PlaybackState playbackState;
-  final Duration? fallbackDuration;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final processingState = playbackState.processingState;
     final isPlaying = playbackState.playing;
     final isLoading =
@@ -351,114 +357,25 @@ class _PlayButton extends StatelessWidget {
 
     return SizedBox.square(
       dimension: _size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          RepaintBoundary(
-            child: StreamBuilder<PositionData>(
-              stream: _positionStream,
-              builder: (context, snapshot) {
-                return CustomPaint(
-                  size: const Size.square(_size),
-                  painter: _WavyProgressPainter(
-                    progress: _progressOf(snapshot.data),
-                    trackColor: colorScheme.surfaceContainerHighest,
-                    progressColor: colorScheme.primary,
-                  ),
-                );
-              },
-            ),
+      child: Material(
+        color: spotifyText,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Center(
+            child: isLoading
+                ? const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(spotifyBlack),
+                    ),
+                  )
+                : Icon(icon, color: spotifyBlack, size: 20),
           ),
-          if (isLoading)
-            SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.5,
-                valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
-              ),
-            )
-          else
-            IconButton(
-              onPressed: onPressed,
-              splashColor: Colors.transparent,
-              highlightColor: Colors.transparent,
-              hoverColor: Colors.transparent,
-              icon: Icon(icon, color: colorScheme.primary, size: 22),
-            ),
-        ],
+        ),
       ),
     );
   }
-
-  double _progressOf(PositionData? data) {
-    if (data == null) return 0;
-    final total = data.duration > Duration.zero
-        ? data.duration
-        : (fallbackDuration ?? Duration.zero);
-    if (total == Duration.zero) return 0;
-    return (data.position.inMilliseconds / total.inMilliseconds).clamp(
-      0.0,
-      1.0,
-    );
-  }
-}
-
-class _WavyProgressPainter extends CustomPainter {
-  const _WavyProgressPainter({
-    required this.progress,
-    required this.trackColor,
-    required this.progressColor,
-  });
-
-  static const double _strokeWidth = 3;
-  static const double _waveAmplitude = 1.5;
-  static const double _waveFrequency = 12;
-  static const double _startAngle = -math.pi / 2;
-
-  final double progress;
-  final Color trackColor;
-  final Color progressColor;
-
-  Path _arc(Size size, double sweep) {
-    final center = size.center(Offset.zero);
-    final baseRadius = (size.width - _strokeWidth) / 2;
-    final steps = (sweep.abs() * 180 / math.pi).round().clamp(4, 720);
-    final path = Path();
-
-    for (var i = 0; i <= steps; i++) {
-      final angle = _startAngle + sweep * i / steps;
-      final r = baseRadius + _waveAmplitude * math.sin(_waveFrequency * angle);
-      final point = center + Offset.fromDirection(angle, r);
-      if (i == 0) {
-        path.moveTo(point.dx, point.dy);
-      } else {
-        path.lineTo(point.dx, point.dy);
-      }
-    }
-    return path;
-  }
-
-  Paint _paint(Color color) => Paint()
-    ..color = color
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = _strokeWidth
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(_arc(size, 2 * math.pi), _paint(trackColor));
-    if (progress > 0) {
-      canvas.drawPath(
-        _arc(size, 2 * math.pi * progress),
-        _paint(progressColor),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_WavyProgressPainter old) =>
-      old.progress != progress ||
-      old.trackColor != trackColor ||
-      old.progressColor != progressColor;
 }
