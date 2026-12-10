@@ -173,11 +173,18 @@ class _LyricsViewState extends State<_LyricsView> {
     );
   }
 
+  void _retry() {
+    setState(() {
+      _resolvedKey = null;
+      _resolveIfNeeded();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    Widget unavailable() => Center(
+  Widget unavailable() => Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -188,7 +195,9 @@ class _LyricsViewState extends State<_LyricsView> {
           ),
           const SizedBox(height: 16),
           Text(
-            context.l10n!.lyricsNotAvailable,
+            offlineMode.value
+                ? 'Lyrics unavailable offline'
+                : context.l10n!.lyricsNotAvailable,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w500,
@@ -196,6 +205,12 @@ class _LyricsViewState extends State<_LyricsView> {
             ),
             textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 12),
+          if (!offlineMode.value)
+            FilledButton.tonal(
+              onPressed: _retry,
+              child: const Text('Retry'),
+            ),
         ],
       ),
     );
@@ -216,19 +231,49 @@ class _LyricsViewState extends State<_LyricsView> {
               return SyncedLyricsView(lyrics: lyrics);
             }
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              physics: const BouncingScrollPhysics(),
-              child: Text(
-                formatPlainLyrics(lyrics),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  color: colorScheme.onSecondaryContainer,
-                  height: 1.6,
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    context.l10n!.lyricsNotSynced,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSecondaryContainer.withValues(
+                        alpha: 0.6,
+                      ),
+                    ),
+                  ),
                 ),
-                textAlign: TextAlign.center,
-              ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    physics: const BouncingScrollPhysics(),
+                    child: Text(
+                      formatPlainLyrics(lyrics),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: colorScheme.onSecondaryContainer,
+                        height: 1.6,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    '© ${lyrics.source}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colorScheme.onSecondaryContainer.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             );
           },
         );
