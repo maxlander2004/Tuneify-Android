@@ -928,9 +928,18 @@ Future<bool> makeSongOffline(dynamic song) async {
     String? audioCodec;
     IOSink? fileStream;
     try {
-      final audioManifest = await fetchBestAudioStream(ytid);
+      final manifest = await _fetchStreamManifest(ytid);
+      final audioStreams = manifest?.audioOnly;
+      if (audioStreams == null || audioStreams.isEmpty) {
+        logger.log('makeSongOffline: no audio streams for $ytid');
+        return false;
+      }
+      final audioManifest = selectAudioOnlyStreamForQuality(
+        audioStreams,
+        quality: downloadQualitySetting.value,
+      );
       if (audioManifest == null) {
-        logger.log('makeSongOffline: audioManifest is null for $ytid');
+        logger.log('makeSongOffline: no compatible audio streams for $ytid');
         return false;
       }
       audioBitrateKbps = audioManifest.bitrate.kiloBitsPerSecond.round();
