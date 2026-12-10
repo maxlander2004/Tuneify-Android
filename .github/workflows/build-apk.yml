@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [ phase-b8 ]
+    branches: [ phase-r6-ui-redesign ]
   workflow_dispatch:
 
 jobs:
