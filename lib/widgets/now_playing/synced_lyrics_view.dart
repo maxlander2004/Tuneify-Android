@@ -148,7 +148,8 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
     try {
       await WidgetsBinding.instance.endOfFrame;
       final boundary =
-          _shareKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+          _shareKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
       if (boundary == null) return;
       final image = await boundary.toImage(pixelRatio: 3);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -270,7 +271,8 @@ class _SyncedLyricsViewState extends State<SyncedLyricsView> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (widget.artworkUrl != null && widget.artworkUrl!.isNotEmpty)
+                  if (widget.artworkUrl != null &&
+                      widget.artworkUrl!.isNotEmpty)
                     Image.network(widget.artworkUrl!, height: 120),
                   const SizedBox(height: 8),
                   for (final i in _selected.toList()..sort())

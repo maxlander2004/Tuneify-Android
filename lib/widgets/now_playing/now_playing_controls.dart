@@ -96,41 +96,43 @@ class NowPlayingControls extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     onLongPress: () => _copyNowPlayingSong(context, metadata),
                     child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ValueListenableBuilder<Duration?>(
-                        valueListenable: sleepTimerNotifier,
-                        builder: (_, v, __) {
-                          if (v == null) return const SizedBox.shrink();
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 4),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colorScheme.primary.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              'Sleep timer active',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w600,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ValueListenableBuilder<Duration?>(
+                          valueListenable: sleepTimerNotifier,
+                          builder: (_, v, __) {
+                            if (v == null) return const SizedBox.shrink();
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                      MarqueeTextWidget(
-                        text: metadata.title,
-                        fontColor: colorScheme.secondary,
-                        fontSize: titleFontSize * fontScale,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ],
-                  ),
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.15,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                'Sleep timer active',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        MarqueeTextWidget(
+                          text: metadata.title,
+                          fontColor: colorScheme.secondary,
+                          fontSize: titleFontSize * fontScale,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ],
+                    ),
                   ),
                   SizedBox(height: spacing),
                   if (metadata.artist != null)

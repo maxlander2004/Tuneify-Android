@@ -48,7 +48,8 @@ class LyricsManager {
   final http.Client? _client;
 
   static const _timeout = Duration(seconds: 8);
-  static const _userAgent = 'Tuneify (https://github.com/maxlander2004/Tuneify-Android)';
+  static const _userAgent =
+      'Tuneify (https://github.com/maxlander2004/Tuneify-Android)';
   static const _maxCacheEntries = 50;
   static const _hitTtl = Duration(hours: 6);
   static const _missTtl = Duration(minutes: 5);

@@ -26,13 +26,13 @@ import 'package:musify/services/settings_manager.dart';
 ThemeMode themeMode = getThemeMode(themeModeSetting);
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
 
-/// Tuneify's palette: deep blue-black surfaces, white type, mint accent.
-const tuneifyGreen = Color(0xFF34D399);
+/// Tuneify's palette: Spotify-grade dark surfaces, white type, green accent.
+const tuneifyGreen = Color(0xFF1DB954);
 const tuneifyBlack = Color(0xFF000000);
-const tuneifyBackground = Color(0xFF0B0F14);
-const tuneifyCard = Color(0xFF141A22);
-const tuneifyCardHover = Color(0xFF1F2733);
-const tuneifyElevated = Color(0xFF1B232D);
+const tuneifyBackground = Color(0xFF121212);
+const tuneifyCard = Color(0xFF181818);
+const tuneifyCardHover = Color(0xFF282828);
+const tuneifyElevated = Color(0xFF242424);
 const tuneifyText = Color(0xFFFFFFFF);
 const tuneifyTextSecondary = Color(0xFFB3B3B3);
 
@@ -133,7 +133,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       elevation: 0,
       color: isLight ? Colors.white : tuneifyCard,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     appBarTheme: base.appBarTheme.copyWith(
       backgroundColor: bgColor,
@@ -144,10 +144,10 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       centerTitle: false,
       titleSpacing: 20,
       titleTextStyle: TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.w800,
+        fontSize: 26,
+        fontWeight: FontWeight.w900,
         color: titleColor,
-        letterSpacing: -0.6,
+        letterSpacing: -0.8,
       ),
       toolbarHeight: 56,
       iconTheme: IconThemeData(color: titleColor, size: 24),
@@ -175,7 +175,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       modalBackgroundColor: isLight ? Colors.white : tuneifyElevated,
       modalBarrierColor: Colors.black.withValues(alpha: 0.7),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
@@ -184,15 +184,15 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       fillColor: isLight ? Colors.white : tuneifyCardHover,
       hintStyle: TextStyle(color: secondaryColor, fontSize: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(24),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(24),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(24),
         borderSide: BorderSide(color: tuneifyText.withValues(alpha: 0.6)),
       ),
       contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -200,7 +200,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     dialogTheme: base.dialogTheme.copyWith(
       backgroundColor: isLight ? Colors.white : tuneifyCardHover,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       titleTextStyle: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.w700,
@@ -260,7 +260,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       color: isLight ? Colors.white : tuneifyCardHover,
       surfaceTintColor: Colors.transparent,
       elevation: 8,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       textStyle: TextStyle(fontSize: 14, color: titleColor),
     ),
     dividerTheme: base.dividerTheme.copyWith(

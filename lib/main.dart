@@ -284,19 +284,19 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
               systemNavigationBarIconBrightness: iconBrightness,
             ),
             child: MaterialApp.router(
-            themeMode: themeMode,
-            darkTheme: getAppTheme(colorScheme),
-            theme: getAppTheme(colorScheme),
-            localizationsDelegates: [
-              AppLocalizations.delegate,
-              ...GlobalMaterialLocalizations.delegates,
-            ],
-            supportedLocales: appSupportedLocales,
-            locale: languageSetting,
-            routerConfig: NavigationManager.router,
+              themeMode: themeMode,
+              darkTheme: getAppTheme(colorScheme),
+              theme: getAppTheme(colorScheme),
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: appSupportedLocales,
+              locale: languageSetting,
+              routerConfig: NavigationManager.router,
+            ),
           ),
-        ),
-      );
+        );
       },
     );
   }

@@ -97,14 +97,13 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                           stream: _miniPlayerVisibilityStream,
                           builder: (context, snapshot) {
                             final mediaQuery = MediaQuery.of(context);
-                            final isMiniPlayerVisible =
-                                snapshot.data ?? false;
+                            final isMiniPlayerVisible = snapshot.data ?? false;
                             final bottomPadding = !isLargeScreen
                                 ? mediaQuery.padding.bottom
                                 : (!isMiniPlayerVisible
-                                    ? mediaQuery.padding.bottom
-                                    : mediaQuery.padding.bottom +
-                                        miniPlayerTotalHeight);
+                                      ? mediaQuery.padding.bottom
+                                      : mediaQuery.padding.bottom +
+                                            miniPlayerTotalHeight);
 
                             return Stack(
                               alignment: Alignment.bottomCenter,
@@ -141,8 +140,10 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
                           final visible = snapshot.data ?? false;
                           return _PhoneBottomRegion(
                             items: items,
-                            selectedIndex:
-                                _getCurrentIndex(items, isOfflineMode),
+                            selectedIndex: _getCurrentIndex(
+                              items,
+                              isOfflineMode,
+                            ),
                             onDestinationSelected: (index) =>
                                 _onTabTapped(index, items),
                             miniPlayerVisible: visible,
@@ -272,8 +273,10 @@ class _PhoneBottomRegion extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainer,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        color: colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: colorScheme.outlineVariant, width: 0.5),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -335,7 +338,10 @@ class _DockItem extends StatelessWidget {
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: selected
                       ? colorScheme.primary.withValues(alpha: 0.18)
@@ -390,7 +396,7 @@ class _TuneifySidebar extends StatelessWidget {
     final width = expanded ? 240.0 : 72.0;
     return Container(
       width: width,
-      color: colorScheme.surfaceContainerLow,
+      color: colorScheme.surface,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,8 +406,11 @@ class _TuneifySidebar extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: expanded ? 20 : 12),
               child: Row(
                 children: [
-                  Icon(FluentIcons.music_note_1_24_filled,
-                      color: colorScheme.primary, size: 28),
+                  Icon(
+                    FluentIcons.music_note_1_24_filled,
+                    color: colorScheme.primary,
+                    size: 28,
+                  ),
                   if (expanded) ...[
                     const SizedBox(width: 10),
                     Text(
@@ -449,15 +458,18 @@ class _TuneifySidebar extends StatelessWidget {
                       itemCount: recent.length,
                       itemBuilder: (context, index) {
                         final pl = recent[index];
-                        final id = (pl is Map ? pl['ytid'] : null)?.toString() ??
-                            '';
+                        final id =
+                            (pl is Map ? pl['ytid'] : null)?.toString() ?? '';
                         final title =
                             (pl is Map ? pl['title'] : null)?.toString() ??
-                                'Playlist';
+                            'Playlist';
                         return ListTile(
                           dense: true,
-                          leading: Icon(FluentIcons.text_bullet_list_24_regular,
-                              size: 20, color: colorScheme.onSurfaceVariant),
+                          leading: Icon(
+                            FluentIcons.text_bullet_list_24_regular,
+                            size: 20,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                           title: Text(
                             title,
                             maxLines: 1,
@@ -522,8 +534,9 @@ class _SidebarDestination extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
-            mainAxisAlignment:
-                expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+            mainAxisAlignment: expanded
+                ? MainAxisAlignment.start
+                : MainAxisAlignment.center,
             children: [
               Icon(
                 selected ? item.selectedIcon : item.icon,

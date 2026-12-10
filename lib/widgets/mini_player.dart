@@ -175,70 +175,70 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
             color: tuneifyGreen,
             opacity: 0.25,
             child: Stack(
-            children: [
-              Row(
-                children: [
-                  const SizedBox(width: 8),
-                  _Artwork(metadata: metadata),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      switchInCurve: Curves.easeIn,
-                      switchOutCurve: Curves.easeOut,
-                      layoutBuilder: (current, previous) => Stack(
-                        alignment: Alignment.centerLeft,
-                        children: [...previous, if (current != null) current],
-                      ),
-                      transitionBuilder: (child, animation) =>
-                          FadeTransition(opacity: animation, child: child),
-                      child: _Metadata(
-                        key: ValueKey(metadata.id),
-                        title: metadata.title,
-                        artist: metadata.artist,
+              children: [
+                Row(
+                  children: [
+                    const SizedBox(width: 8),
+                    _Artwork(metadata: metadata),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        switchInCurve: Curves.easeIn,
+                        switchOutCurve: Curves.easeOut,
+                        layoutBuilder: (current, previous) => Stack(
+                          alignment: Alignment.centerLeft,
+                          children: [...previous, if (current != null) current],
+                        ),
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
+                        child: _Metadata(
+                          key: ValueKey(metadata.id),
+                          title: metadata.title,
+                          artist: metadata.artist,
+                        ),
                       ),
                     ),
-                  ),
-                  _Controls(
-                    playbackState: widget.playbackState,
-                    fallbackDuration: metadata.duration,
-                    hasNext: widget.hasNext,
-                  ),
-                  const SizedBox(width: 6),
-                ],
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                child: RepaintBoundary(
-                  child: StreamBuilder<PositionData>(
-                    stream: _positionStream,
-                    builder: (context, snapshot) {
-                      final data = snapshot.data;
-                      final total =
-                          (data?.duration ?? Duration.zero) > Duration.zero
-                          ? data!.duration
-                          : (metadata.duration ?? Duration.zero);
-                      final progress = total > Duration.zero && data != null
-                          ? (data.position.inMilliseconds /
-                                    total.inMilliseconds)
-                                .clamp(0.0, 1.0)
-                          : 0.0;
-                      return LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 2,
-                        backgroundColor: Colors.white.withValues(alpha: 0.18),
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          tuneifyGreen,
-                        ),
-                      );
-                    },
+                    _Controls(
+                      playbackState: widget.playbackState,
+                      fallbackDuration: metadata.duration,
+                      hasNext: widget.hasNext,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: RepaintBoundary(
+                    child: StreamBuilder<PositionData>(
+                      stream: _positionStream,
+                      builder: (context, snapshot) {
+                        final data = snapshot.data;
+                        final total =
+                            (data?.duration ?? Duration.zero) > Duration.zero
+                            ? data!.duration
+                            : (metadata.duration ?? Duration.zero);
+                        final progress = total > Duration.zero && data != null
+                            ? (data.position.inMilliseconds /
+                                      total.inMilliseconds)
+                                  .clamp(0.0, 1.0)
+                            : 0.0;
+                        return LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 2,
+                          backgroundColor: Colors.white.withValues(alpha: 0.18),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            tuneifyGreen,
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           ),
         ),
       ),

@@ -80,7 +80,7 @@ class _TuneifyPlayButtonState extends State<TuneifyPlayButton>
         height: widget.size,
         decoration: BoxDecoration(
           color: colorScheme.primary,
-          borderRadius: BorderRadius.circular(widget.size * 0.3),
+          shape: BoxShape.circle,
         ),
         child: Center(
           child: AnimatedIcon(

@@ -374,9 +374,11 @@ class _SearchPageState extends State<SearchPage> {
             padding: const EdgeInsets.all(32),
             child: Column(
               children: [
-                Icon(FluentIcons.search_24_regular,
-                    size: 48,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+                Icon(
+                  FluentIcons.search_24_regular,
+                  size: 48,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 const SizedBox(height: 12),
                 Text(
                   l10n.search,
@@ -516,11 +518,7 @@ class _SearchPageState extends State<SearchPage> {
         );
       } else if (results.songs.isNotEmpty) {
         final s = results.songs.first;
-        topResult = SongBar(
-          s,
-          true,
-          showMusicDuration: true,
-        );
+        topResult = SongBar(s, true, showMusicDuration: true);
       }
     }
 
@@ -547,7 +545,9 @@ class _SearchPageState extends State<SearchPage> {
               limit: showAll ? _maxArtists : _maxItemsFull,
               itemBuilder: (artist, index, borderRadius) {
                 final artistId =
-                    artist['ytid']?.toString() ?? artist['title']?.toString() ?? '';
+                    artist['ytid']?.toString() ??
+                    artist['title']?.toString() ??
+                    '';
                 if (artistId.isEmpty) return const SizedBox.shrink();
                 return ArtistBar(
                   key: listItemKey('search_artist', index, artist),
@@ -648,7 +648,6 @@ class _SearchPageState extends State<SearchPage> {
             ),
           ),
         ],
-
       ],
     );
   }
@@ -659,7 +658,7 @@ class _SearchPageState extends State<SearchPage> {
     required Color color,
     required List<T> items,
     required Widget Function(T item, int index, BorderRadius borderRadius)
-        itemBuilder,
+    itemBuilder,
     int limit = _maxItemsPerSection,
     bool padLast = false,
     VoidCallback? onSeeAll,
@@ -672,10 +671,7 @@ class _SearchPageState extends State<SearchPage> {
         children: [
           Expanded(child: SectionTitle(title, color, icon: icon)),
           if (onSeeAll != null && items.length > limit)
-            TextButton(
-              onPressed: onSeeAll,
-              child: const Text('See all'),
-            ),
+            TextButton(onPressed: onSeeAll, child: const Text('See all')),
         ],
       ),
       for (var i = 0; i < count; i++)

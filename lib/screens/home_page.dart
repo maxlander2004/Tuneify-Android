@@ -51,7 +51,8 @@ class _HomePageState extends State<HomePage> {
   late final Future<List> _suggestedPlaylistsFuture;
   late Future<List> _recommendedSongsFuture;
 
-  int _selectedFilter = 0; // 0 All,1 Recommended,2 Playlists,3 Downloaded,4 Recent
+  int _selectedFilter =
+      0; // 0 All,1 Recommended,2 Playlists,3 Downloaded,4 Recent
 
   @override
   void initState() {
@@ -102,40 +103,11 @@ class _HomePageState extends State<HomePage> {
       if (hasRecent) 'Recent',
     ];
 
-    final selectedSet = <int>{_selectedFilter.clamp(0, filterLabels.length - 1)};
+    final selectedSet = <int>{
+      _selectedFilter.clamp(0, filterLabels.length - 1),
+    };
 
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Tuneify',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: colorScheme.onSurface,
-                letterSpacing: -0.6,
-              ),
-            ),
-            Text(
-              _greeting(),
-              style: TextStyle(
-                fontSize: 12,
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(FluentIcons.person_24_regular),
-            onPressed: () => context.push('/settings'),
-          ),
-        ],
-      ),
       body: RefreshIndicator(
         onRefresh: () async {
           setState(() {
@@ -155,6 +127,28 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _greeting(),
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                            color: colorScheme.onSurface,
+                            letterSpacing: -0.8,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(FluentIcons.person_24_regular),
+                        onPressed: () => context.push('/settings'),
+                      ),
+                    ],
+                  ),
+                ),
                 ValueListenableBuilder<String?>(
                   valueListenable: announcementURL,
                   builder: (_, url, __) {
@@ -186,16 +180,25 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 8),
                 if (offlineMode.value)
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHigh,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       children: [
-                        Icon(FluentIcons.cloud_off_24_regular,
-                            size: 18, color: colorScheme.onSurfaceVariant),
+                        Icon(
+                          FluentIcons.cloud_off_24_regular,
+                          size: 18,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           "You're offline",
@@ -208,6 +211,7 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
+                if (hasRecent) ...[_buildQuickActionsGrid(recentlyPlayed)],
                 if (_showRecent && hasRecent) ...[
                   _buildContinueListening(recentlyPlayed.first),
                 ],
@@ -219,15 +223,75 @@ class _HomePageState extends State<HomePage> {
                   _buildYourPlaylistsShelf(),
                   _buildLikedSongsCard(),
                 ],
-                if (_showDownloaded) ...[
-                  _buildOfflineShelf(),
-                ],
+                if (_showDownloaded) ...[_buildOfflineShelf()],
                 _buildCurrentMonthRecapSection(),
                 const MiniPlayerBottomSpace(),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActionsGrid(List<dynamic> recent) {
+    final items = recent.take(6).toList();
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 3.0,
+        ),
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final s = items[index];
+          final song = s is Map
+              ? Map<String, dynamic>.from(s)
+              : <String, dynamic>{};
+          final title = song['title']?.toString() ?? '';
+          return Material(
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(6),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                audioHandler.addPlaylistToQueue([song], replace: true);
+                audioHandler.playSong(song);
+              },
+              child: Row(
+                children: [
+                  TuneifyCover(
+                    size: 56,
+                    imageUrl:
+                        song['highResImage']?.toString() ??
+                        song['image']?.toString(),
+                    title: title,
+                    borderRadius: 0,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -254,7 +318,8 @@ class _HomePageState extends State<HomePage> {
                   children: [
                     TuneifyCover(
                       size: 56,
-                      imageUrl: song['highResImage']?.toString() ??
+                      imageUrl:
+                          song['highResImage']?.toString() ??
                           song['image']?.toString(),
                       title: song['title']?.toString(),
                       borderRadius: 10,
@@ -326,15 +391,20 @@ class _HomePageState extends State<HomePage> {
                   final pageSongs = pages[pageIndex];
                   return Column(
                     children: pageSongs.map((s) {
-                      final song = s is Map ? Map<String, dynamic>.from(s) : <String, dynamic>{};
+                      final song = s is Map
+                          ? Map<String, dynamic>.from(s)
+                          : <String, dynamic>{};
                       return TuneifyListRow(
                         title: song['title']?.toString() ?? '',
                         subtitle: song['artist']?.toString(),
-                        coverUrl: song['highResImage']?.toString() ??
+                        coverUrl:
+                            song['highResImage']?.toString() ??
                             song['image']?.toString(),
                         coverTitle: song['title']?.toString(),
                         onTap: () {
-                          audioHandler.addPlaylistToQueue([song], replace: true);
+                          audioHandler.addPlaylistToQueue([
+                            song,
+                          ], replace: true);
                           audioHandler.playSong(song);
                         },
                         onLongPress: () {
@@ -373,10 +443,11 @@ class _HomePageState extends State<HomePage> {
                 return TuneifyListRow(
                   title: (song is Map ? song['title'] : null)?.toString() ?? '',
                   subtitle: (song is Map ? song['artist'] : null)?.toString(),
-                  coverUrl: (song is Map
-                          ? (song['highResImage'] ?? song['image'])
-                          : null)
-                      ?.toString(),
+                  coverUrl:
+                      (song is Map
+                              ? (song['highResImage'] ?? song['image'])
+                              : null)
+                          ?.toString(),
                   coverTitle: (song is Map ? song['title'] : null)?.toString(),
                   onTap: () {
                     if (song is Map) {
@@ -423,9 +494,8 @@ class _HomePageState extends State<HomePage> {
                           return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 6),
                             child: GestureDetector(
-                              onTap: () => context.push(
-                                '/home/playlist/${pl['ytid']}',
-                              ),
+                              onTap: () =>
+                                  context.push('/home/playlist/${pl['ytid']}'),
                               child: SizedBox(
                                 width: 110,
                                 child: Column(
@@ -477,8 +547,11 @@ class _HomePageState extends State<HomePage> {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    Icon(FluentIcons.heart_24_filled,
-                        color: Theme.of(context).colorScheme.primary, size: 32),
+                    Icon(
+                      FluentIcons.heart_24_filled,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 32,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -542,12 +615,14 @@ class _HomePageState extends State<HomePage> {
                 coverUrl: song['artworkPath'] != null
                     ? null
                     : (song['highResImage']?.toString() ??
-                        song['image']?.toString()),
+                          song['image']?.toString()),
                 coverPath: song['artworkPath']?.toString(),
                 coverTitle: song['title']?.toString(),
-                trailing: Icon(FluentIcons.pin_24_filled,
-                    size: 16,
-                    color: Theme.of(context).colorScheme.primary),
+                trailing: Icon(
+                  FluentIcons.pin_24_filled,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onTap: () {
                   audioHandler.addPlaylistToQueue([song], replace: true);
                   audioHandler.playSong(song);
@@ -648,10 +723,7 @@ class _PlaylistCollage extends StatelessWidget {
           padding: EdgeInsets.zero,
           children: covers
               .take(4)
-              .map((u) => CachedNetworkImage(
-                    imageUrl: u,
-                    fit: BoxFit.cover,
-                  ))
+              .map((u) => CachedNetworkImage(imageUrl: u, fit: BoxFit.cover))
               .toList(),
         ),
       );

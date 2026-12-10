@@ -79,59 +79,59 @@ class NowPlayingArtwork extends StatelessWidget {
         }
       },
       child: FlipCard(
-      rotateSide: RotateSide.right,
-      onTapFlipping:
-          !offlineMode.value && !(metadata.extras?['isLive'] ?? false),
-      controller: lyricsController,
-      frontWidget: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(borderRadius),
-          boxShadow: [
-            BoxShadow(
-              color: colorScheme.primary.withValues(alpha: 0.35),
-              blurRadius: 32,
-              offset: const Offset(0, 12),
-              spreadRadius: 4,
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(borderRadius),
-              child: SongArtworkWidget(
-                metadata: metadata,
-                size: imageSize,
-                errorWidgetIconSize: size.width / 8,
-                borderRadius: borderRadius,
+        rotateSide: RotateSide.right,
+        onTapFlipping:
+            !offlineMode.value && !(metadata.extras?['isLive'] ?? false),
+        controller: lyricsController,
+        frontWidget: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(borderRadius),
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.primary.withValues(alpha: 0.35),
+                blurRadius: 32,
+                offset: const Offset(0, 12),
+                spreadRadius: 4,
               ),
-            ),
-            Positioned(
-              right: 10,
-              bottom: 10,
-              child: _AudioQualityBadge(metadata: metadata),
-            ),
-          ],
+            ],
+          ),
+          child: Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(borderRadius),
+                child: SongArtworkWidget(
+                  metadata: metadata,
+                  size: imageSize,
+                  errorWidgetIconSize: size.width / 8,
+                  borderRadius: borderRadius,
+                ),
+              ),
+              Positioned(
+                right: 10,
+                bottom: 10,
+                child: _AudioQualityBadge(metadata: metadata),
+              ),
+            ],
+          ),
+        ),
+        backWidget: Container(
+          width: imageSize,
+          height: imageSize,
+          decoration: BoxDecoration(
+            color: colorScheme.secondaryContainer,
+            borderRadius: BorderRadius.circular(borderRadius),
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.primary.withValues(alpha: 0.35),
+                blurRadius: 32,
+                offset: const Offset(0, 12),
+                spreadRadius: 4,
+              ),
+            ],
+          ),
+          child: _LyricsView(metadata: metadata),
         ),
       ),
-      backWidget: Container(
-        width: imageSize,
-        height: imageSize,
-        decoration: BoxDecoration(
-          color: colorScheme.secondaryContainer,
-          borderRadius: BorderRadius.circular(borderRadius),
-          boxShadow: [
-            BoxShadow(
-              color: colorScheme.primary.withValues(alpha: 0.35),
-              blurRadius: 32,
-              offset: const Offset(0, 12),
-              spreadRadius: 4,
-            ),
-          ],
-        ),
-        child: _LyricsView(metadata: metadata),
-      ),
-    ),
     );
   }
 }
@@ -184,7 +184,7 @@ class _LyricsViewState extends State<_LyricsView> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-  Widget unavailable() => Center(
+    Widget unavailable() => Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -207,10 +207,7 @@ class _LyricsViewState extends State<_LyricsView> {
           ),
           const SizedBox(height: 12),
           if (!offlineMode.value)
-            FilledButton.tonal(
-              onPressed: _retry,
-              child: const Text('Retry'),
-            ),
+            FilledButton.tonal(onPressed: _retry, child: const Text('Retry')),
         ],
       ),
     );

@@ -41,8 +41,7 @@ class TuneifyCover extends StatelessWidget {
   final double? borderRadius;
   final IconData icon;
 
-  double get _radius =>
-      borderRadius ?? (circular ? size / 2 : TuneifyRadii.sm);
+  double get _radius => borderRadius ?? (circular ? size / 2 : TuneifyRadii.sm);
 
   @override
   Widget build(BuildContext context) {
