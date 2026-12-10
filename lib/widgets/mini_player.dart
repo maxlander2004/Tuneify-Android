@@ -28,6 +28,8 @@ import 'package:musify/screens/now_playing_page.dart';
 import 'package:musify/theme/app_themes.dart';
 import 'package:musify/widgets/marquee.dart';
 import 'package:musify/widgets/song_artwork.dart';
+import 'package:musify/widgets/tuneify/artwork_gradient.dart';
+import 'package:musify/widgets/tuneify/tuneify_play_button.dart';
 import 'package:rxdart/rxdart.dart';
 
 typedef _PlayerSnapshot = ({PlaybackState playback, List<MediaItem> queue});
@@ -44,7 +46,9 @@ final Stream<PositionData> _positionStream = audioHandler.positionDataStream
     .asBroadcastStream();
 
 class MiniPlayer extends StatelessWidget {
-  const MiniPlayer({super.key});
+  const MiniPlayer({super.key, this.embedded = false});
+
+  final bool embedded;
 
   static const double playerHeight = 64;
   static const double _borderRadius = 8;
@@ -73,6 +77,7 @@ class MiniPlayer extends StatelessWidget {
                 metadata: metadata,
                 playbackState: data.playback,
                 hasNext: index < data.queue.length - 1,
+                embedded: embedded,
               );
             },
           );
@@ -87,11 +92,13 @@ class _MiniPlayerBody extends StatefulWidget {
     required this.metadata,
     required this.playbackState,
     required this.hasNext,
+    this.embedded = false,
   });
 
   final MediaItem metadata;
   final PlaybackState playbackState;
   final bool hasNext;
+  final bool embedded;
 
   @override
   State<_MiniPlayerBody> createState() => _MiniPlayerBodyState();
@@ -99,6 +106,7 @@ class _MiniPlayerBody extends StatefulWidget {
 
 class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
   static const double _swipeUpVelocity = -300;
+  static const double _swipeHorizontalVelocity = 300;
 
   bool _pressed = false;
 
@@ -128,6 +136,15 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
     if ((details.primaryVelocity ?? 0) < _swipeUpVelocity) _openNowPlaying();
   }
 
+  void _onHorizontalDragEnd(DragEndDetails details) {
+    final v = details.primaryVelocity ?? 0;
+    if (v < -_swipeHorizontalVelocity) {
+      audioHandler.skipToNext();
+    } else if (v > _swipeHorizontalVelocity) {
+      audioHandler.skipToPrevious();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final metadata = widget.metadata;
@@ -139,6 +156,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
       onTapCancel: () => _setPressed(false),
       onTap: _openNowPlaying,
       onVerticalDragEnd: _onVerticalDragEnd,
+      onHorizontalDragEnd: _onHorizontalDragEnd,
       child: AnimatedScale(
         scale: _pressed ? 0.98 : 1,
         duration: const Duration(milliseconds: 100),
@@ -146,11 +164,17 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
         child: Container(
           height: MiniPlayer.playerHeight,
           decoration: BoxDecoration(
-            color: tuneifyElevated,
-            borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
+            color: widget.embedded ? Colors.transparent : tuneifyElevated,
+            borderRadius: widget.embedded
+                ? BorderRadius.zero
+                : BorderRadius.circular(MiniPlayer._borderRadius),
           ),
           clipBehavior: Clip.antiAlias,
-          child: Stack(
+          child: ArtworkGradient(
+            songId: metadata.id,
+            color: tuneifyGreen,
+            opacity: 0.25,
+            child: Stack(
             children: [
               Row(
                 children: [
@@ -186,7 +210,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: 0,
+                top: 0,
                 child: RepaintBoundary(
                   child: StreamBuilder<PositionData>(
                     stream: _positionStream,
@@ -214,6 +238,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
@@ -304,7 +329,7 @@ class _Controls extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _PlayButton(playbackState: playbackState),
+        _PlayPauseButton(playbackState: playbackState),
         if (hasNext) ...[
           const SizedBox(width: 2),
           IconButton(
@@ -323,8 +348,8 @@ class _Controls extends StatelessWidget {
   }
 }
 
-class _PlayButton extends StatelessWidget {
-  const _PlayButton({required this.playbackState});
+class _PlayPauseButton extends StatelessWidget {
+  const _PlayPauseButton({required this.playbackState});
 
   static const double _size = 36;
 
@@ -339,40 +364,39 @@ class _PlayButton extends StatelessWidget {
         processingState == AudioProcessingState.buffering;
     final isCompleted = processingState == AudioProcessingState.completed;
 
-    final IconData icon;
-    final VoidCallback onPressed;
-    if (isCompleted) {
-      icon = FluentIcons.arrow_counterclockwise_24_filled;
-      onPressed = audioHandler.playAgain;
-    } else if (isPlaying) {
-      icon = FluentIcons.pause_16_filled;
-      onPressed = audioHandler.pause;
-    } else {
-      icon = FluentIcons.play_16_filled;
-      onPressed = audioHandler.play;
-    }
-
-    return SizedBox.square(
-      dimension: _size,
-      child: Material(
-        color: tuneifyText,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: Center(
-            child: isLoading
-                ? const SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(tuneifyBlack),
-                    ),
-                  )
-                : Icon(icon, color: tuneifyBlack, size: 20),
+    if (isLoading) {
+      return const SizedBox.square(
+        dimension: _size,
+        child: Center(
+          child: SizedBox.square(
+            dimension: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(tuneifyText),
+            ),
           ),
         ),
-      ),
+      );
+    }
+
+    if (isCompleted) {
+      return SizedBox.square(
+        dimension: _size,
+        child: IconButton(
+          onPressed: audioHandler.playAgain,
+          icon: const Icon(
+            FluentIcons.arrow_counterclockwise_24_filled,
+            size: 20,
+            color: tuneifyText,
+          ),
+        ),
+      );
+    }
+
+    return TuneifyPlayButton(
+      isPlaying: isPlaying,
+      onPressed: isPlaying ? audioHandler.pause : audioHandler.play,
+      size: _size,
     );
   }
 }

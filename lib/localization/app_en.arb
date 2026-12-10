@@ -93,6 +93,7 @@
   "enterFolderName": "Please enter a folder name",
   "enterPlaylistName": "Please enter a playlist name",
   "equalizer": "Equalizer",
+  "explore": "Explore",
   "equalizerAndroidOnly": "Equalizer is available on Android only.",
   "equalizerBands": "Bands",
   "equalizerDisabledHint": "Band gain adjustments are bypassed.",
