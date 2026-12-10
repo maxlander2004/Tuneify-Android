@@ -484,6 +484,43 @@ class _TuneifySidebar extends StatelessWidget {
             ] else
               const Spacer(),
             const SizedBox(height: 8),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 8),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => context.go('/settings'),
+                child: Container(
+                  height: 44,
+                  padding: EdgeInsets.symmetric(horizontal: expanded ? 8 : 0),
+                  alignment: expanded
+                      ? Alignment.centerLeft
+                      : Alignment.center,
+                  child: Row(
+                    mainAxisAlignment: expanded
+                        ? MainAxisAlignment.start
+                        : MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        FluentIcons.settings_24_regular,
+                        size: 22,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      if (expanded) ...[
+                        const SizedBox(width: 14),
+                        Text(
+                          context.l10n?.settings ?? 'Settings',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: MiniPlayer(),

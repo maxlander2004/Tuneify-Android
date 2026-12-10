@@ -505,6 +505,9 @@ class _SearchPageState extends State<SearchPage> {
               onTap: () {
                 setState(() => _selectedFilter = c.filter);
                 _inputNode.requestFocus();
+                if (_searchBar.text.trim().isNotEmpty) {
+                  _submit();
+                }
               },
               child: Padding(
                 padding: const EdgeInsets.all(12),
