@@ -146,7 +146,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
         child: Container(
           height: MiniPlayer.playerHeight,
           decoration: BoxDecoration(
-            color: spotifyElevated,
+            color: tuneifyElevated,
             borderRadius: BorderRadius.circular(MiniPlayer._borderRadius),
           ),
           clipBehavior: Clip.antiAlias,
@@ -192,8 +192,8 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
                     stream: _positionStream,
                     builder: (context, snapshot) {
                       final data = snapshot.data;
-                      final total = (data?.duration ?? Duration.zero) >
-                              Duration.zero
+                      final total =
+                          (data?.duration ?? Duration.zero) > Duration.zero
                           ? data!.duration
                           : (metadata.duration ?? Duration.zero);
                       final progress = total > Duration.zero && data != null
@@ -206,7 +206,7 @@ class _MiniPlayerBodyState extends State<_MiniPlayerBody> {
                         minHeight: 2,
                         backgroundColor: Colors.white.withValues(alpha: 0.18),
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                          spotifyGreen,
+                          tuneifyGreen,
                         ),
                       );
                     },
@@ -266,7 +266,7 @@ class _Metadata extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: spotifyText,
+                color: tuneifyText,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.1,
@@ -279,10 +279,7 @@ class _Metadata extends StatelessWidget {
               artist!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: spotifyTextSecondary,
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: tuneifyTextSecondary, fontSize: 12),
             ),
           ],
         ],
@@ -317,7 +314,7 @@ class _Controls extends StatelessWidget {
             icon: const Icon(
               FluentIcons.next_24_filled,
               size: 20,
-              color: spotifyTextSecondary,
+              color: tuneifyTextSecondary,
             ),
           ),
         ],
@@ -358,7 +355,7 @@ class _PlayButton extends StatelessWidget {
     return SizedBox.square(
       dimension: _size,
       child: Material(
-        color: spotifyText,
+        color: tuneifyText,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
@@ -369,10 +366,10 @@ class _PlayButton extends StatelessWidget {
                     dimension: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(spotifyBlack),
+                      valueColor: AlwaysStoppedAnimation<Color>(tuneifyBlack),
                     ),
                   )
-                : Icon(icon, color: spotifyBlack, size: 20),
+                : Icon(icon, color: tuneifyBlack, size: 20),
           ),
         ),
       ),

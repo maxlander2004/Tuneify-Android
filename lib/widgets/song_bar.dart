@@ -443,10 +443,7 @@ class _SongBarState extends State<SongBar> {
         child: Padding(
           padding:
               widget.barPadding ??
-              const EdgeInsetsDirectional.symmetric(
-                vertical: 7,
-                horizontal: 8,
-              ),
+              const EdgeInsetsDirectional.symmetric(vertical: 7, horizontal: 8),
           child: Row(
             children: [
               if (widget.rank != null) ...[

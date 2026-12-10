@@ -26,15 +26,15 @@ import 'package:musify/services/settings_manager.dart';
 ThemeMode themeMode = getThemeMode(themeModeSetting);
 Brightness brightness = getBrightnessFromThemeMode(themeMode);
 
-/// Spotify's palette: near-black surfaces, white type, one green accent.
-const spotifyGreen = Color(0xFF1ED760);
-const spotifyBlack = Color(0xFF000000);
-const spotifyBackground = Color(0xFF121212);
-const spotifyCard = Color(0xFF181818);
-const spotifyCardHover = Color(0xFF282828);
-const spotifyElevated = Color(0xFF1F1F1F);
-const spotifyText = Color(0xFFFFFFFF);
-const spotifyTextSecondary = Color(0xFFB3B3B3);
+/// Tuneify's palette: deep blue-black surfaces, white type, mint accent.
+const tuneifyGreen = Color(0xFF34D399);
+const tuneifyBlack = Color(0xFF000000);
+const tuneifyBackground = Color(0xFF0B0F14);
+const tuneifyCard = Color(0xFF141A22);
+const tuneifyCardHover = Color(0xFF1F2733);
+const tuneifyElevated = Color(0xFF1B232D);
+const tuneifyText = Color(0xFFFFFFFF);
+const tuneifyTextSecondary = Color(0xFFB3B3B3);
 
 const _pureBlack = Color(0xFF000000);
 const _pureBlackElevated = Color(0xFF0A0A0A);
@@ -77,7 +77,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
 
   final bgColor = isLight
       ? const Color(0xFFF6F6F6)
-      : (isPureBlack ? spotifyBlack : spotifyBackground);
+      : (isPureBlack ? tuneifyBlack : tuneifyBackground);
 
   final accent = primaryColorSetting;
 
@@ -100,21 +100,21 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       : (isPureBlack ? _withPureBlackSurfaces(colorScheme) : colorScheme)
             .copyWith(
               primary: accent,
-              onPrimary: spotifyBlack,
-              primaryContainer: spotifyElevated,
+              onPrimary: tuneifyBlack,
+              primaryContainer: tuneifyElevated,
               onPrimaryContainer: accent,
-              secondary: spotifyText,
-              onSecondary: spotifyBlack,
-              secondaryContainer: spotifyElevated,
-              onSecondaryContainer: spotifyText,
+              secondary: tuneifyText,
+              onSecondary: tuneifyBlack,
+              secondaryContainer: tuneifyElevated,
+              onSecondaryContainer: tuneifyText,
               surface: bgColor,
-              onSurface: spotifyText,
-              onSurfaceVariant: spotifyTextSecondary,
-              surfaceContainerLowest: spotifyBlack,
-              surfaceContainerLow: spotifyBackground,
-              surfaceContainer: spotifyCard,
-              surfaceContainerHigh: spotifyElevated,
-              surfaceContainerHighest: spotifyCardHover,
+              onSurface: tuneifyText,
+              onSurfaceVariant: tuneifyTextSecondary,
+              surfaceContainerLowest: tuneifyBlack,
+              surfaceContainerLow: tuneifyBackground,
+              surfaceContainer: tuneifyCard,
+              surfaceContainerHigh: tuneifyElevated,
+              surfaceContainerHighest: tuneifyCardHover,
               outlineVariant: Colors.white.withValues(alpha: 0.12),
               outline: Colors.white.withValues(alpha: 0.24),
               shadow: Colors.black,
@@ -128,10 +128,10 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     scaffoldBackgroundColor: bgColor,
     canvasColor: bgColor,
     colorScheme: effectiveColorScheme,
-    cardColor: isLight ? Colors.white : spotifyCard,
+    cardColor: isLight ? Colors.white : tuneifyCard,
     cardTheme: base.cardTheme.copyWith(
       elevation: 0,
-      color: isLight ? Colors.white : spotifyCard,
+      color: isLight ? Colors.white : tuneifyCard,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     ),
@@ -161,18 +161,18 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     sliderTheme: base.sliderTheme.copyWith(
       year2023: false,
       trackHeight: 4,
-      activeTrackColor: spotifyText,
+      activeTrackColor: tuneifyText,
       inactiveTrackColor: Colors.white.withValues(alpha: 0.24),
-      thumbColor: spotifyText,
+      thumbColor: tuneifyText,
       overlayColor: Colors.transparent,
       thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
       overlayShape: SliderComponentShape.noOverlay,
       trackShape: const RoundedRectSliderTrackShape(),
     ),
     bottomSheetTheme: base.bottomSheetTheme.copyWith(
-      backgroundColor: isLight ? Colors.white : spotifyElevated,
+      backgroundColor: isLight ? Colors.white : tuneifyElevated,
       surfaceTintColor: Colors.transparent,
-      modalBackgroundColor: isLight ? Colors.white : spotifyElevated,
+      modalBackgroundColor: isLight ? Colors.white : tuneifyElevated,
       modalBarrierColor: Colors.black.withValues(alpha: 0.7),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -181,7 +181,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
       filled: true,
       isDense: true,
-      fillColor: isLight ? Colors.white : spotifyCardHover,
+      fillColor: isLight ? Colors.white : tuneifyCardHover,
       hintStyle: TextStyle(color: secondaryColor, fontSize: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
@@ -193,12 +193,12 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: spotifyText.withValues(alpha: 0.6)),
+        borderSide: BorderSide(color: tuneifyText.withValues(alpha: 0.6)),
       ),
       contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
     ),
     dialogTheme: base.dialogTheme.copyWith(
-      backgroundColor: isLight ? Colors.white : spotifyCardHover,
+      backgroundColor: isLight ? Colors.white : tuneifyCardHover,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       titleTextStyle: TextStyle(
@@ -206,13 +206,12 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
         fontWeight: FontWeight.w700,
         color: titleColor,
       ),
-      contentTextStyle: TextStyle(
-        fontSize: 14,
-        color: secondaryColor,
-      ),
+      contentTextStyle: TextStyle(fontSize: 14, color: secondaryColor),
     ),
     navigationBarTheme: base.navigationBarTheme.copyWith(
-      backgroundColor: isLight ? Colors.white : (isPureBlack ? spotifyBlack : spotifyBlack),
+      backgroundColor: isLight
+          ? Colors.white
+          : (isPureBlack ? tuneifyBlack : tuneifyBlack),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       height: 64,
@@ -241,7 +240,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       }),
     ),
     navigationRailTheme: base.navigationRailTheme.copyWith(
-      backgroundColor: isLight ? Colors.white : spotifyBlack,
+      backgroundColor: isLight ? Colors.white : tuneifyBlack,
       elevation: 0,
       indicatorColor: Colors.transparent,
       selectedIconTheme: IconThemeData(color: accent, size: 24),
@@ -258,14 +257,11 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       ),
     ),
     popupMenuTheme: base.popupMenuTheme.copyWith(
-      color: isLight ? Colors.white : spotifyCardHover,
+      color: isLight ? Colors.white : tuneifyCardHover,
       surfaceTintColor: Colors.transparent,
       elevation: 8,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      textStyle: TextStyle(
-        fontSize: 14,
-        color: titleColor,
-      ),
+      textStyle: TextStyle(fontSize: 14, color: titleColor),
     ),
     dividerTheme: base.dividerTheme.copyWith(
       color: effectiveColorScheme.outlineVariant,
@@ -273,7 +269,9 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       space: 1,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: isLight ? const Color(0xFF282828) : const Color(0xFF2A2A2A),
+      backgroundColor: isLight
+          ? const Color(0xFF282828)
+          : const Color(0xFF2A2A2A),
       closeIconColor: Colors.white,
       contentTextStyle: const TextStyle(
         fontWeight: FontWeight.w500,
@@ -282,11 +280,11 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       elevation: 6,
-      actionTextColor: spotifyGreen,
+      actionTextColor: tuneifyGreen,
     ),
     chipTheme: base.chipTheme.copyWith(
-      backgroundColor: isLight ? const Color(0xFFEDEDED) : spotifyCardHover,
-      selectedColor: spotifyText,
+      backgroundColor: isLight ? const Color(0xFFEDEDED) : tuneifyCardHover,
+      selectedColor: tuneifyText,
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       labelStyle: TextStyle(
@@ -297,7 +295,7 @@ ThemeData getAppTheme(ColorScheme colorScheme) {
     ),
     floatingActionButtonTheme: base.floatingActionButtonTheme.copyWith(
       backgroundColor: accent,
-      foregroundColor: spotifyBlack,
+      foregroundColor: tuneifyBlack,
       elevation: 4,
       shape: const CircleBorder(),
     ),

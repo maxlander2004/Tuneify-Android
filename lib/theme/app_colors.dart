@@ -22,7 +22,6 @@
 import 'package:material_ui/material_ui.dart';
 
 const availableColors = <Color>[
-  Color(0xFF1ED760), // Spotify Green
   Color(0xFF009688), // Material Teal
   Color(0xFF2196F3), // Material Blue
   Color(0xFFBA68C8), // Material Purple Light

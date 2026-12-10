@@ -19,7 +19,6 @@
  *     please visit: https://github.com/gokadzev/Musify
  */
 
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/theme/app_themes.dart';
@@ -53,9 +52,6 @@ class PlaylistHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     final typeLabel = isArtist
         ? context.l10n!.artist
         : (isAlbum == true ? context.l10n!.album : context.l10n!.playlist);
@@ -79,7 +75,7 @@ class PlaylistHeader extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.4,
-                color: spotifyTextSecondary,
+                color: tuneifyTextSecondary,
               ),
             ),
             const SizedBox(height: 8),
@@ -89,7 +85,7 @@ class PlaylistHeader extends StatelessWidget {
                 fontSize: 34,
                 height: 1.05,
                 fontWeight: FontWeight.w800,
-                color: spotifyText,
+                color: tuneifyText,
                 letterSpacing: -1.2,
               ),
               overflow: TextOverflow.ellipsis,
@@ -104,7 +100,7 @@ class PlaylistHeader extends StatelessWidget {
               metaParts.join('  •  '),
               style: const TextStyle(
                 fontSize: 13,
-                color: spotifyTextSecondary,
+                color: tuneifyTextSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -150,48 +146,6 @@ class _DescriptionState extends State<_Description> {
           maxLines: _isExpanded ? null : 3,
           overflow: _isExpanded ? TextOverflow.clip : TextOverflow.ellipsis,
         ),
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onColor,
-    required this.theme,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final Color onColor;
-  final ThemeData theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: onColor),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: onColor,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
       ),
     );
   }

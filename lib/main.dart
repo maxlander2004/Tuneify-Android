@@ -48,6 +48,7 @@ import 'package:musify/services/settings_manager.dart';
 import 'package:musify/services/update_manager.dart';
 import 'package:musify/services/windows_media_controls.dart';
 import 'package:musify/theme/app_themes.dart';
+import 'package:musify/theme/tuneify_tokens.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/utilities/language_utils.dart';
 import 'package:musify/utilities/platform_utils.dart';
@@ -271,16 +272,18 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
           brightness: brightness,
         );
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            systemNavigationBarColor: Colors.transparent,
-            systemNavigationBarContrastEnforced: true,
-            statusBarBrightness: iconBrightness,
-            statusBarIconBrightness: iconBrightness,
-            systemNavigationBarIconBrightness: iconBrightness,
-          ),
-          child: MaterialApp.router(
+        return TuneifyDensityScope(
+          notifier: densityNotifier,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarContrastEnforced: true,
+              statusBarBrightness: iconBrightness,
+              statusBarIconBrightness: iconBrightness,
+              systemNavigationBarIconBrightness: iconBrightness,
+            ),
+            child: MaterialApp.router(
             themeMode: themeMode,
             darkTheme: getAppTheme(colorScheme),
             theme: getAppTheme(colorScheme),
@@ -292,7 +295,8 @@ class _MusifyState extends State<Musify> with WidgetsBindingObserver {
             locale: languageSetting,
             routerConfig: NavigationManager.router,
           ),
-        );
+        ),
+      );
       },
     );
   }
