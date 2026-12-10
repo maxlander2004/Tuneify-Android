@@ -59,7 +59,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
       body: tg.ArtworkGradient(
         songId: audioHandler.mediaItem.valueOrNull?.id,
         color: const Color(0xFF1DB954),
-        opacity: 0.25,
+        opacity: 0.35,
         child: SafeArea(
           child: StreamBuilder<MediaItem?>(
             stream: audioHandler.mediaItem,

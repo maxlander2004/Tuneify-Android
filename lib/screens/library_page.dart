@@ -41,6 +41,7 @@ import 'package:musify/widgets/confirmation_dialog.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
 import 'package:musify/widgets/playlist_bar.dart';
 import 'package:musify/widgets/section_header.dart';
+import 'package:musify/widgets/tuneify/tuneify_chip_row.dart';
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key});
@@ -50,6 +51,8 @@ class LibraryPage extends StatefulWidget {
 }
 
 class _LibraryPageState extends State<LibraryPage> {
+  int _selectedFilter = 0; // 0 All,1 Playlists,2 Folders,3 Artists
+
   @override
   Widget build(BuildContext context) {
     // Show offline mode message if there is no content
@@ -113,8 +116,16 @@ class _LibraryPageState extends State<LibraryPage> {
       }
     }
 
+    final colorScheme = Theme.of(context).colorScheme;
+    final labels = <String>[
+      'All',
+      'Playlists',
+      'Folders',
+      'Artists',
+    ];
+    final selectedSet = <int>{_selectedFilter};
+
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n!.library)),
       body: AnimatedBuilder(
         animation: Listenable.merge([
           pinnedPlaylistIds,
@@ -128,17 +139,59 @@ class _LibraryPageState extends State<LibraryPage> {
           userOfflineSongs,
         ]),
         builder: (context, _) {
-          return Padding(
-            padding: commonSingleChildScrollViewPadding,
-            child: CustomScrollView(
-              slivers: [
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          context.l10n!.library,
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                            color: colorScheme.onSurface,
+                            letterSpacing: -0.8,
+                          ),
+                        ),
+                      ),
+                      if (!offlineMode.value)
+                        IconButton(
+                          icon: const Icon(FluentIcons.add_24_regular),
+                          onPressed: () => showCreatePlaylistDialog(context),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: TuneifyChipRow(
+                    labels: labels,
+                    selected: selectedSet,
+                    onChanged: (s) {
+                      if (s.isNotEmpty) {
+                        setState(() => _selectedFilter = s.first);
+                      }
+                    },
+                  ),
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 8)),
+              if (_selectedFilter == 0 || _selectedFilter == 1 || _selectedFilter == 2)
                 ..._buildPinnedSlivers(),
+              if (_selectedFilter == 0 || _selectedFilter == 1 || _selectedFilter == 2)
                 ..._buildUserPlaylistsSlivers(),
-                if (!offlineMode.value) ..._buildLikedPlaylistsSlivers(),
+              if ((_selectedFilter == 0 || _selectedFilter == 1) &&
+                  !offlineMode.value)
+                ..._buildLikedPlaylistsSlivers(),
+              if (_selectedFilter == 0 || _selectedFilter == 3)
                 ..._buildLikedArtistsSlivers(),
-                const SliverMiniPlayerBottomSpace(),
-              ],
-            ),
+              const SliverMiniPlayerBottomSpace(),
+            ],
           );
         },
       ),

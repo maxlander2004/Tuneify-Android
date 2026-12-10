@@ -174,26 +174,20 @@ class _BottomNavigationPageState extends State<BottomNavigationPage> {
         _NavigationItem(
           icon: FluentIcons.search_24_regular,
           selectedIcon: FluentIcons.search_24_filled,
-          label: context.l10n?.explore ?? 'Explore',
+          label: context.l10n?.search ?? 'Search',
           shellIndex: 1,
         ),
       );
     }
 
-    items.addAll([
+    items.add(
       _NavigationItem(
         icon: FluentIcons.book_24_regular,
         selectedIcon: FluentIcons.book_24_filled,
         label: context.l10n?.library ?? 'Library',
         shellIndex: 2,
       ),
-      _NavigationItem(
-        icon: FluentIcons.settings_24_regular,
-        selectedIcon: FluentIcons.settings_24_filled,
-        label: context.l10n?.settings ?? 'Settings',
-        shellIndex: 3,
-      ),
-    ]);
+    );
 
     return items;
   }
@@ -285,8 +279,8 @@ class _PhoneBottomRegion extends StatelessWidget {
           children: [
             if (miniPlayerVisible)
               const Padding(
-                padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
-                child: MiniPlayer(embedded: true),
+                padding: EdgeInsets.fromLTRB(8, 8, 8, 4),
+                child: MiniPlayer(),
               ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),

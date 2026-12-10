@@ -35,7 +35,6 @@ import 'package:musify/widgets/listening_recap_card.dart';
 import 'package:musify/widgets/song_bar.dart';
 import 'package:musify/widgets/tuneify/artwork_gradient.dart' as tg;
 import 'package:musify/widgets/mini_player_bottom_space.dart';
-import 'package:musify/widgets/tuneify/tuneify_chip_row.dart';
 import 'package:musify/widgets/tuneify/tuneify_cover.dart';
 import 'package:musify/widgets/tuneify/tuneify_list_row.dart';
 import 'package:musify/widgets/tuneify/tuneify_section_header.dart';
@@ -50,9 +49,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final Future<List> _suggestedPlaylistsFuture;
   late Future<List> _recommendedSongsFuture;
-
-  int _selectedFilter =
-      0; // 0 All,1 Recommended,2 Playlists,3 Downloaded,4 Recent
 
   @override
   void initState() {
@@ -84,28 +80,11 @@ class _HomePageState extends State<HomePage> {
     return 'Good evening';
   }
 
-  bool get _showRecommended => _selectedFilter == 0 || _selectedFilter == 1;
-  bool get _showPlaylists => _selectedFilter == 0 || _selectedFilter == 2;
-  bool get _showDownloaded => _selectedFilter == 0 || _selectedFilter == 3;
-  bool get _showRecent => _selectedFilter == 0 || _selectedFilter == 4;
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final recentlyPlayed = userRecentlyPlayed.value;
     final hasRecent = recentlyPlayed.isNotEmpty;
-
-    final filterLabels = <String>[
-      'All',
-      'Recommended',
-      'Playlists',
-      'Downloaded',
-      if (hasRecent) 'Recent',
-    ];
-
-    final selectedSet = <int>{
-      _selectedFilter.clamp(0, filterLabels.length - 1),
-    };
 
     return Scaffold(
       body: RefreshIndicator(
@@ -168,16 +147,6 @@ class _HomePageState extends State<HomePage> {
                     );
                   },
                 ),
-                TuneifyChipRow(
-                  labels: filterLabels,
-                  selected: selectedSet,
-                  onChanged: (s) {
-                    if (s.isNotEmpty) {
-                      setState(() => _selectedFilter = s.first);
-                    }
-                  },
-                ),
-                const SizedBox(height: 8),
                 if (offlineMode.value)
                   Container(
                     margin: const EdgeInsets.symmetric(
@@ -212,18 +181,13 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 if (hasRecent) ...[_buildQuickActionsGrid(recentlyPlayed)],
-                if (_showRecent && hasRecent) ...[
+                if (hasRecent) ...[
                   _buildContinueListening(recentlyPlayed.first),
                 ],
-                if (_showRecommended) ...[
-                  _buildQuickPicks(),
-                  _buildRecommendedSongsSection(),
-                ],
-                if (_showPlaylists) ...[
-                  _buildYourPlaylistsShelf(),
-                  _buildLikedSongsCard(),
-                ],
-                if (_showDownloaded) ...[_buildOfflineShelf()],
+                _buildQuickPicks(),
+                _buildYourPlaylistsShelf(),
+                _buildLikedSongsCard(),
+                _buildOfflineShelf(),
                 _buildCurrentMonthRecapSection(),
                 const MiniPlayerBottomSpace(),
               ],
@@ -425,45 +389,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildRecommendedSongsSection() {
-    return AsyncLoader<List<dynamic>>(
-      future: _recommendedSongsFuture,
-      builder: (context, data) {
-        if (data.isEmpty) return const SizedBox.shrink();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TuneifySectionHeader(title: context.l10n!.recommendedForYou),
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: data.length,
-              itemBuilder: (context, index) {
-                final song = data[index];
-                return TuneifyListRow(
-                  title: (song is Map ? song['title'] : null)?.toString() ?? '',
-                  subtitle: (song is Map ? song['artist'] : null)?.toString(),
-                  coverUrl:
-                      (song is Map
-                              ? (song['highResImage'] ?? song['image'])
-                              : null)
-                          ?.toString(),
-                  coverTitle: (song is Map ? song['title'] : null)?.toString(),
-                  onTap: () {
-                    if (song is Map) {
-                      audioHandler.addPlaylistToQueue([song], replace: true);
-                      audioHandler.playSong(song);
-                    }
-                  },
-                );
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   Widget _buildYourPlaylistsShelf() {
     return ValueListenableBuilder<List>(
       valueListenable: userLikedPlaylists,
@@ -538,11 +463,18 @@ class _HomePageState extends State<HomePage> {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Material(
-            color: Theme.of(context).colorScheme.surfaceContainer,
             borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => context.go('/library/userSongs/liked'),
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF1DB954), Color(0xFF0D5C2A)],
+                ),
+              ),
+              child: InkWell(
+                onTap: () => context.go('/library/userSongs/liked'),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -589,12 +521,13 @@ class _HomePageState extends State<HomePage> {
                       },
                       child: const Text('Shuffle'),
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
+                                     ],
+                 ),
+               ),
+             ),
+           ),
+         ),
+         );
       },
     );
   }
@@ -604,31 +537,60 @@ class _HomePageState extends State<HomePage> {
       valueListenable: userOfflineSongs,
       builder: (_, offline, __) {
         if (offline.isEmpty) return const SizedBox.shrink();
+        final items = offline.take(8).toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TuneifySectionHeader(title: 'Available offline'),
-            ...offline.take(5).map((song) {
-              return TuneifyListRow(
-                title: song['title']?.toString() ?? '',
-                subtitle: song['artist']?.toString(),
-                coverUrl: song['artworkPath'] != null
-                    ? null
-                    : (song['highResImage']?.toString() ??
-                          song['image']?.toString()),
-                coverPath: song['artworkPath']?.toString(),
-                coverTitle: song['title']?.toString(),
-                trailing: Icon(
-                  FluentIcons.pin_24_filled,
-                  size: 16,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                onTap: () {
-                  audioHandler.addPlaylistToQueue([song], replace: true);
-                  audioHandler.playSong(song);
+            SizedBox(
+              height: 150,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: items.length,
+                itemBuilder: (context, index) {
+                  final song = items[index] is Map
+                      ? Map<String, dynamic>.from(items[index])
+                      : <String, dynamic>{};
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: GestureDetector(
+                      onTap: () {
+                        audioHandler.addPlaylistToQueue([song], replace: true);
+                        audioHandler.playSong(song);
+                      },
+                      child: SizedBox(
+                        width: 110,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TuneifyCover(
+                              size: 110,
+                              imageUrl: song['artworkPath'] != null
+                                  ? null
+                                  : (song['highResImage']?.toString() ??
+                                        song['image']?.toString()),
+                              imagePath: song['artworkPath']?.toString(),
+                              title: song['title']?.toString(),
+                              borderRadius: 8,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              song['title']?.toString() ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
                 },
-              );
-            }),
+              ),
+            ),
           ],
         );
       },

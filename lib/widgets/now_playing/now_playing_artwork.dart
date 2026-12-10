@@ -57,12 +57,12 @@ class NowPlayingArtwork extends StatelessWidget {
         : isLandscape
         ? screenHeight * 0.45
         : screenWidth < 360
-        ? screenWidth * 0.75
+        ? screenWidth * 0.82
         : screenWidth < 600
-        ? screenWidth * 0.80
-        : screenWidth * 0.65;
+        ? screenWidth * 0.85
+        : screenWidth * 0.70;
 
-    const borderRadius = 28.0;
+    const borderRadius = 8.0;
 
     return GestureDetector(
       onHorizontalDragEnd: (d) {

@@ -328,9 +328,20 @@ class _SearchPageState extends State<SearchPage> {
     final primaryColor = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.search)),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Text(
+              l10n.search,
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w900,
+                color: Theme.of(context).colorScheme.onSurface,
+                letterSpacing: -0.8,
+              ),
+            ),
+          ),
           CustomSearchBar(
             loadingProgressNotifier: _loading,
             controller: _searchBar,
@@ -398,6 +409,8 @@ class _SearchPageState extends State<SearchPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                _buildCategoryGrid(),
+                const SizedBox(height: 16),
                 // Radio shortcut
                 OutlinedButton.icon(
                   onPressed: () => context.go('/library/radioStations'),
@@ -445,12 +458,70 @@ class _SearchPageState extends State<SearchPage> {
               }).toList(),
             ),
             const SizedBox(height: 12),
+            _buildCategoryGrid(),
+            const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () => context.go('/library/radioStations'),
               icon: const Icon(FluentIcons.speaker_2_24_regular),
               label: const Text('Radio stations'),
             ),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCategoryGrid() {
+    final categories = <({String title, List<Color> colors, int filter})>[
+      (title: 'Songs', colors: const [Color(0xFF1DB954), Color(0xFF0D5C2A)], filter: 1),
+      (title: 'Artists', colors: const [Color(0xFF3B82F6), Color(0xFF1E3A8A)], filter: 2),
+      (title: 'Albums', colors: const [Color(0xFFA855F7), Color(0xFF581C87)], filter: 3),
+      (title: 'Playlists', colors: const [Color(0xFFF97316), Color(0xFF7C2D12)], filter: 4),
+    ];
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 1.6,
+      ),
+      itemCount: categories.length,
+      itemBuilder: (context, index) {
+        final c = categories[index];
+        return Material(
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: c.colors,
+              ),
+            ),
+            child: InkWell(
+              onTap: () {
+                setState(() => _selectedFilter = c.filter);
+                _inputNode.requestFocus();
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Text(
+                    c.title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         );
       },
     );

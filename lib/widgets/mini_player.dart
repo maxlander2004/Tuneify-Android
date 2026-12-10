@@ -51,7 +51,7 @@ class MiniPlayer extends StatelessWidget {
   final bool embedded;
 
   static const double playerHeight = 64;
-  static const double _borderRadius = 8;
+  static const double _borderRadius = 12;
   static const double _artworkSize = 48;
   static const double _artworkRadius = 4;
 
