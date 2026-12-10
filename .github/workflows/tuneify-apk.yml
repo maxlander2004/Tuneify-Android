@@ -9,6 +9,8 @@ jobs:
   build:
     name: Build Tuneify APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
 
@@ -42,3 +44,8 @@ jobs:
           name: Tuneify-APK
           path: Tuneify.apk
           if-no-files-found: error
+
+      - name: Upload APK to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.2.0 Tuneify.apk --clobber
