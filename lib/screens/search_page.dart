@@ -13,10 +13,6 @@
  *
  *     You should have received a copy of the GNU General Public License
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
- *
- *     For more information about Musify, including how to contribute,
- *     please visit: https://github.com/gokadzev/Musify
  */
 
 import 'dart:async';
@@ -37,7 +33,6 @@ import 'package:musify/services/router_service.dart';
 import 'package:musify/utilities/app_utils.dart';
 import 'package:musify/utilities/flutter_toast.dart';
 import 'package:musify/widgets/artist_bar.dart';
-import 'package:musify/widgets/confirmation_dialog.dart';
 import 'package:musify/widgets/custom_bar.dart';
 import 'package:musify/widgets/custom_search_bar.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
@@ -45,6 +40,9 @@ import 'package:musify/widgets/playlist_bar.dart';
 import 'package:musify/widgets/radio_station_card.dart';
 import 'package:musify/widgets/section_title.dart';
 import 'package:musify/widgets/song_bar.dart';
+import 'package:musify/widgets/tuneify/tuneify_chip_row.dart';
+import 'package:musify/widgets/tuneify/tuneify_section_header.dart';
+import 'package:musify/widgets/tuneify/tuneify_skeleton.dart';
 
 // Global notifier so the search history stays reactive across the app.
 final ValueNotifier<List> searchHistoryNotifier = ValueNotifier<List>(
@@ -58,7 +56,8 @@ void reloadSearchHistoryFromStorage() {
 
 const _suggestionsDebounce = Duration(milliseconds: 300);
 const _maxHistoryItems = 30;
-const _maxItemsPerSection = 15;
+const _maxItemsPerSection = 5;
+const _maxItemsFull = 15;
 const _maxArtists = 3;
 
 /// Immutable snapshot of everything the page can show for one query.
@@ -118,6 +117,8 @@ class _SearchPageState extends State<SearchPage> {
 
   /// The query the current results belong to. Empty means "no search active".
   String _activeQuery = '';
+
+  int _selectedFilter = 0; // 0 All,1 Songs,2 Artists,3 Albums,4 Playlists
 
   Timer? _debounce;
   int _searchRequestId = 0;
@@ -308,8 +309,6 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Future<void> _removeFromHistory(String query) async {
-    final confirm = await _showConfirmationDialog() ?? false;
-    if (!confirm) return;
     _writeHistory(List.from(searchHistoryNotifier.value)..remove(query));
   }
 
@@ -318,63 +317,171 @@ class _SearchPageState extends State<SearchPage> {
     unawaited(addOrUpdateData<List>('user', 'searchHistory', updated));
   }
 
+  void _clearHistory() {
+    searchHistoryNotifier.value = [];
+    unawaited(addOrUpdateData('user', 'searchHistory', <dynamic>[]));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n!;
     final primaryColor = Theme.of(context).colorScheme.primary;
-    final showQueries = _suggestions.isNotEmpty || _activeQuery.isEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n!.search)),
-      body: SingleChildScrollView(
-        padding: commonSingleChildScrollViewPadding,
-        child: Column(
-          children: [
-            CustomSearchBar(
-              loadingProgressNotifier: _loading,
-              controller: _searchBar,
-              focusNode: _inputNode,
-              labelText: '${context.l10n!.search}...',
-              onChanged: _onChanged,
-              onSubmitted: (_) => _submit(),
+      appBar: AppBar(title: Text(l10n.search)),
+      body: Column(
+        children: [
+          CustomSearchBar(
+            loadingProgressNotifier: _loading,
+            controller: _searchBar,
+            focusNode: _inputNode,
+            labelText: '${l10n.search}...',
+            onChanged: _onChanged,
+            onSubmitted: (_) => _submit(),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: commonSingleChildScrollViewPadding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_activeQuery.isEmpty) ...[
+                    _buildBeforeTyping(context),
+                  ] else if (_suggestions.isNotEmpty) ...[
+                    _buildSuggestions(context),
+                  ] else ...[
+                    _buildFilterChips(),
+                    const SizedBox(height: 8),
+                    _buildResults(context, primaryColor),
+                  ],
+                  const MiniPlayerBottomSpace(),
+                ],
+              ),
             ),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: showQueries
-                  ? _buildQueries()
-                  : _buildResults(context, primaryColor),
-            ),
-            const MiniPlayerBottomSpace(),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  /// Suggestions while typing, otherwise the saved search history.
-  Widget _buildQueries() {
+  Widget _buildBeforeTyping(BuildContext context) {
+    final l10n = context.l10n!;
     return ValueListenableBuilder<List>(
-      key: const ValueKey('queries'),
       valueListenable: searchHistoryNotifier,
       builder: (context, history, _) {
-        final items = _suggestions.isNotEmpty
-            ? _suggestions
-            : history.map((e) => e.toString()).toList();
-        final isHistory = _suggestions.isEmpty;
+        if (history.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              children: [
+                Icon(FluentIcons.search_24_regular,
+                    size: 48,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.search,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Find songs, artists, albums and playlists',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Radio shortcut
+                OutlinedButton.icon(
+                  onPressed: () => context.go('/library/radioStations'),
+                  icon: const Icon(FluentIcons.speaker_2_24_regular),
+                  label: const Text('Radio stations'),
+                ),
+              ],
+            ),
+          );
+        }
 
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (var i = 0; i < items.length; i++)
-              CustomBar(
-                items[i],
-                FluentIcons.search_24_regular,
-                borderRadius: getItemBorderRadius(i, items.length),
-                onTap: () => _submit(items[i]),
-                onLongPress: isHistory
-                    ? () => _removeFromHistory(items[i])
-                    : null,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Text(
+                    'Recent searches',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _clearHistory,
+                    child: const Text('Clear all'),
+                  ),
+                ],
               ),
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: history.map((q) {
+                final query = q.toString();
+                return InputChip(
+                  label: Text(query),
+                  onPressed: () => _submit(query),
+                  onDeleted: () => _removeFromHistory(query),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => context.go('/library/radioStations'),
+              icon: const Icon(FluentIcons.speaker_2_24_regular),
+              label: const Text('Radio stations'),
+            ),
           ],
         );
+      },
+    );
+  }
+
+  Widget _buildSuggestions(BuildContext context) {
+    return Column(
+      children: _suggestions.map((s) {
+        return CustomBar(
+          s,
+          FluentIcons.search_24_regular,
+          onTap: () => _submit(s),
+          trailing: IconButton(
+            icon: const Icon(FluentIcons.arrow_up_left_24_regular),
+            onPressed: () {
+              _searchBar.value = TextEditingValue(
+                text: s,
+                selection: TextSelection.collapsed(offset: s.length),
+              );
+            },
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildFilterChips() {
+    const labels = ['All', 'Songs', 'Artists', 'Albums', 'Playlists'];
+    return TuneifyChipRow(
+      labels: labels,
+      selected: {_selectedFilter},
+      onChanged: (s) {
+        if (s.isNotEmpty) setState(() => _selectedFilter = s.first);
       },
     );
   }
@@ -383,107 +490,194 @@ class _SearchPageState extends State<SearchPage> {
     final l10n = context.l10n!;
     final results = _results;
 
+    // Determine visible sections based on filter.
+    final showAll = _selectedFilter == 0;
+    final showSongs = showAll || _selectedFilter == 1;
+    final showArtists = showAll || _selectedFilter == 2;
+    final showAlbums = showAll || _selectedFilter == 3;
+    final showPlaylists = showAll || _selectedFilter == 4;
+
+    // Top result card (All only): first artist if present else first song.
+    Widget? topResult;
+    if (showAll) {
+      if (results.artists.isNotEmpty) {
+        final a = results.artists.first;
+        topResult = ArtistBar(
+          artist: a,
+          onTap: () {
+            final id = a['ytid']?.toString() ?? a['title']?.toString() ?? '';
+            if (id.isNotEmpty) {
+              context.push(
+                '${NavigationManager.searchPath}/artist/${Uri.encodeComponent(id)}',
+                extra: a,
+              );
+            }
+          },
+        );
+      } else if (results.songs.isNotEmpty) {
+        final s = results.songs.first;
+        topResult = SongBar(
+          s,
+          true,
+          showMusicDuration: true,
+        );
+      }
+    }
+
+    final limit = showAll ? _maxItemsPerSection : _maxItemsFull;
+
     return Column(
       key: const ValueKey('results'),
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ..._section<Map<String, dynamic>>(
-          title: l10n.artists,
-          icon: FluentIcons.person_24_filled,
-          color: primaryColor,
-          items: results.artists,
-          limit: _maxArtists,
-          itemBuilder: (artist, index, borderRadius) {
-            final artistId =
-                artist['ytid']?.toString() ?? artist['title']?.toString() ?? '';
-            if (artistId.isEmpty) return const SizedBox.shrink();
-
-            return ArtistBar(
-              key: listItemKey('search_artist', index, artist),
-              artist: artist,
-              borderRadius: borderRadius,
-              onTap: () => context.push(
-                '${NavigationManager.searchPath}/artist/${Uri.encodeComponent(artistId)}',
-                extra: artist,
+        if (topResult != null) ...[
+          TuneifySectionHeader(title: 'Top result'),
+          topResult,
+          const SizedBox(height: 8),
+        ],
+        if (showArtists) ...[
+          if (results.artists.isEmpty && _loading.value)
+            _skeletonRows(3)
+          else if (results.artists.isNotEmpty)
+            ..._section<Map<String, dynamic>>(
+              title: l10n.artists,
+              icon: FluentIcons.person_24_filled,
+              color: primaryColor,
+              items: results.artists,
+              limit: showAll ? _maxArtists : _maxItemsFull,
+              itemBuilder: (artist, index, borderRadius) {
+                final artistId =
+                    artist['ytid']?.toString() ?? artist['title']?.toString() ?? '';
+                if (artistId.isEmpty) return const SizedBox.shrink();
+                return ArtistBar(
+                  key: listItemKey('search_artist', index, artist),
+                  artist: artist,
+                  borderRadius: borderRadius,
+                  onTap: () => context.push(
+                    '${NavigationManager.searchPath}/artist/${Uri.encodeComponent(artistId)}',
+                    extra: artist,
+                  ),
+                );
+              },
+              onSeeAll: showAll
+                  ? () => setState(() => _selectedFilter = 2)
+                  : null,
+            ),
+        ],
+        if (showSongs) ...[
+          if (results.songs.isEmpty && _loading.value)
+            _skeletonRows(4)
+          else if (results.songs.isNotEmpty)
+            ..._section<dynamic>(
+              title: l10n.songs,
+              icon: FluentIcons.music_note_1_24_filled,
+              color: primaryColor,
+              items: results.songs,
+              limit: limit,
+              itemBuilder: (song, index, borderRadius) => SongBar(
+                song,
+                true,
+                key: listItemKey('search_song', index, song),
+                showMusicDuration: true,
+                borderRadius: borderRadius,
               ),
-            );
-          },
-        ),
-        ..._section<dynamic>(
-          title: l10n.songs,
-          icon: FluentIcons.music_note_1_24_filled,
-          color: primaryColor,
-          items: results.songs,
-          itemBuilder: (song, index, borderRadius) => SongBar(
-            song,
-            true,
-            key: listItemKey('search_song', index, song),
-            showMusicDuration: true,
-            borderRadius: borderRadius,
+              onSeeAll: showAll
+                  ? () => setState(() => _selectedFilter = 1)
+                  : null,
+            ),
+        ],
+        if (showAlbums) ...[
+          if (results.albums.isEmpty && _loading.value)
+            _skeletonRows(3)
+          else if (results.albums.isNotEmpty)
+            ..._section<dynamic>(
+              title: l10n.albums,
+              icon: FluentIcons.album_24_filled,
+              color: primaryColor,
+              items: results.albums,
+              limit: limit,
+              itemBuilder: (album, index, borderRadius) => PlaylistBar(
+                key: listItemKey('search_album', index, album),
+                album['title'],
+                playlistId: album['ytid'],
+                playlistArtwork: album['image'],
+                cubeIcon: FluentIcons.cd_16_filled,
+                isAlbum: true,
+                borderRadius: borderRadius,
+              ),
+              onSeeAll: showAll
+                  ? () => setState(() => _selectedFilter = 3)
+                  : null,
+            ),
+        ],
+        if (showPlaylists) ...[
+          if (results.playlists.isEmpty && _loading.value)
+            _skeletonRows(3)
+          else if (results.playlists.isNotEmpty)
+            ..._section<dynamic>(
+              title: l10n.playlists,
+              icon: FluentIcons.text_bullet_list_24_filled,
+              color: primaryColor,
+              items: results.playlists,
+              limit: limit,
+              padLast: true,
+              itemBuilder: (playlist, index, borderRadius) => PlaylistBar(
+                key: listItemKey('search_playlist', index, playlist),
+                playlist['title'],
+                playlistId: playlist['ytid'],
+                playlistArtwork: playlist['image'],
+                cubeIcon: FluentIcons.apps_list_24_filled,
+                borderRadius: borderRadius,
+              ),
+              onSeeAll: showAll
+                  ? () => setState(() => _selectedFilter = 4)
+                  : null,
+            ),
+        ],
+        if (showAll && results.radios.isNotEmpty) ...[
+          ..._section<RadioStation>(
+            title: l10n.radioStations,
+            icon: FluentIcons.speaker_2_24_filled,
+            color: primaryColor,
+            items: results.radios,
+            padLast: true,
+            itemBuilder: (station, index, _) => RadioStationCard(
+              key: listItemKey('search_radio_station', index, station),
+              station: station,
+              onPressed: () => _playRadio(station),
+            ),
           ),
-        ),
-        ..._section<dynamic>(
-          title: l10n.albums,
-          icon: FluentIcons.album_24_filled,
-          color: primaryColor,
-          items: results.albums,
-          itemBuilder: (album, index, borderRadius) => PlaylistBar(
-            key: listItemKey('search_album', index, album),
-            album['title'],
-            playlistId: album['ytid'],
-            playlistArtwork: album['image'],
-            cubeIcon: FluentIcons.cd_16_filled,
-            isAlbum: true,
-            borderRadius: borderRadius,
-          ),
-        ),
-        ..._section<dynamic>(
-          title: l10n.playlists,
-          icon: FluentIcons.text_bullet_list_24_filled,
-          color: primaryColor,
-          items: results.playlists,
-          padLast: true,
-          itemBuilder: (playlist, index, borderRadius) => PlaylistBar(
-            key: listItemKey('search_playlist', index, playlist),
-            playlist['title'],
-            playlistId: playlist['ytid'],
-            playlistArtwork: playlist['image'],
-            cubeIcon: FluentIcons.apps_list_24_filled,
-            borderRadius: borderRadius,
-          ),
-        ),
-        ..._section<RadioStation>(
-          title: l10n.radioStations,
-          icon: FluentIcons.speaker_2_24_filled,
-          color: primaryColor,
-          items: results.radios,
-          padLast: true,
-          itemBuilder: (station, index, _) => RadioStationCard(
-            key: listItemKey('search_radio_station', index, station),
-            station: station,
-            onPressed: () => _playRadio(station),
-          ),
-        ),
+        ],
+
       ],
     );
   }
 
-  /// A titled block of results; empty input produces no widgets at all.
   List<Widget> _section<T>({
     required String title,
     required IconData icon,
     required Color color,
     required List<T> items,
     required Widget Function(T item, int index, BorderRadius borderRadius)
-    itemBuilder,
+        itemBuilder,
     int limit = _maxItemsPerSection,
     bool padLast = false,
+    VoidCallback? onSeeAll,
   }) {
     if (items.isEmpty) return const [];
 
     final count = items.length > limit ? limit : items.length;
-
-    return [
-      SectionTitle(title, color, icon: icon),
+    final widgets = <Widget>[
+      Row(
+        children: [
+          Expanded(child: SectionTitle(title, color, icon: icon)),
+          if (onSeeAll != null && items.length > limit)
+            TextButton(
+              onPressed: onSeeAll,
+              child: const Text('See all'),
+            ),
+        ],
+      ),
       for (var i = 0; i < count; i++)
         Padding(
           padding: padLast && i == count - 1
@@ -492,6 +686,34 @@ class _SearchPageState extends State<SearchPage> {
           child: itemBuilder(items[i], i, getItemBorderRadius(i, count)),
         ),
     ];
+    return widgets;
+  }
+
+  Widget _skeletonRows(int count) {
+    return Column(
+      children: List.generate(
+        count,
+        (_) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          child: Row(
+            children: [
+              TuneifySkeleton(width: 52, height: 52, borderRadius: 8),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TuneifySkeleton(height: 14),
+                    const SizedBox(height: 6),
+                    TuneifySkeleton(width: 120, height: 12),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _playRadio(RadioStation station) async {
@@ -505,17 +727,5 @@ class _SearchPageState extends State<SearchPage> {
     if (!success && mounted) {
       showToast(context, context.l10n!.failedPlayingRadio);
     }
-  }
-
-  Future<bool?> _showConfirmationDialog() {
-    return showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => ConfirmationDialog(
-        confirmationMessage: dialogContext.l10n!.removeSearchQueryQuestion,
-        submitMessage: dialogContext.l10n!.confirm,
-        onCancel: () => Navigator.of(dialogContext).pop(false),
-        onSubmit: () => Navigator.of(dialogContext).pop(true),
-      ),
-    );
   }
 }
