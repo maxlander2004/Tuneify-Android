@@ -26,6 +26,7 @@ import 'package:musify/main.dart';
 import 'package:musify/widgets/flip_card.dart';
 import 'package:musify/widgets/now_playing/bottom_actions_row.dart';
 import 'package:musify/widgets/now_playing/now_playing_artwork.dart';
+import 'package:musify/widgets/tuneify/artwork_gradient.dart' as tg;
 import 'package:musify/widgets/now_playing/now_playing_controls.dart';
 import 'package:musify/widgets/queue_list_view.dart';
 
@@ -55,8 +56,12 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
-      body: SafeArea(
-        child: StreamBuilder<MediaItem?>(
+      body: tg.ArtworkGradient(
+        songId: audioHandler.mediaItem.valueOrNull?.id,
+        color: const Color(0xFF34D399),
+        opacity: 0.25,
+        child: SafeArea(
+          child: StreamBuilder<MediaItem?>(
           stream: audioHandler.mediaItem,
           builder: (context, snapshot) {
             if (snapshot.data == null || !snapshot.hasData) {
@@ -88,6 +93,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             );
           },
         ),
+      ),
       ),
     );
   }

@@ -21,6 +21,7 @@
 
 import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart';
@@ -203,6 +204,17 @@ class _BottomActionsRowState extends State<BottomActionsRow> {
                 onPressed: widget.lyricsController.flipcard,
                 tooltip: l10n.lyrics,
               ),
+            _buildSimpleActionButton(
+              context: context,
+              icon: FluentIcons.more_horizontal_24_regular,
+              colorScheme: colorScheme,
+              size: responsiveIconSize,
+              onPressed: () => showCustomBottomSheet(
+                context,
+                _MoreSheet(metadata: widget.metadata),
+              ),
+              tooltip: 'More',
+            ),
             _buildActionButton(
               context: context,
               icon: FluentIcons.heart_24_regular,
@@ -615,4 +627,90 @@ Widget _buildTimeSelector({
       ],
     ),
   );
+}
+
+class _MoreSheet extends StatefulWidget {
+  const _MoreSheet({required this.metadata});
+  final MediaItem metadata;
+
+  @override
+  State<_MoreSheet> createState() => _MoreSheetState();
+}
+
+class _MoreSheetState extends State<_MoreSheet> {
+  double _speed = 1.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n!;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(FluentIcons.timer_24_regular),
+            title: Text(l10n.sleepTimer),
+            onTap: () {
+              Navigator.pop(context);
+              _showSleepTimerDialog(context);
+            },
+          ),
+          ListTile(
+            leading: const Icon(FluentIcons.album_add_24_regular),
+            title: Text(l10n.addToPlaylist),
+            onTap: () {
+              Navigator.pop(context);
+              showAddToPlaylistDialog(
+                context,
+                song: mediaItemToMap(widget.metadata),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(FluentIcons.settings_24_regular),
+            title: const Text('Equalizer'),
+            onTap: () {
+              Navigator.pop(context);
+              GoRouter.of(context).push('/settings/equalizer');
+            },
+          ),
+          ListTile(
+            leading: const Icon(FluentIcons.share_24_regular),
+            title: const Text('Share'),
+            onTap: () {
+              Navigator.pop(context);
+            },
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Playback speed',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map((s) {
+              return ChoiceChip(
+                label: Text('${s}x'),
+                selected: _speed == s,
+                onSelected: (_) {
+                  setState(() => _speed = s);
+                  audioHandler.setSpeed(s);
+                },
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
 }

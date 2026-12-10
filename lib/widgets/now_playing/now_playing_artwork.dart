@@ -25,6 +25,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:musify/extensions/l10n.dart';
+import 'package:musify/main.dart';
 import 'package:musify/services/common_services.dart';
 import 'package:musify/services/lyrics/lyrics_models.dart';
 import 'package:musify/services/settings_manager.dart';
@@ -61,9 +62,23 @@ class NowPlayingArtwork extends StatelessWidget {
         ? screenWidth * 0.80
         : screenWidth * 0.65;
 
-    const borderRadius = 24.0;
+    const borderRadius = 28.0;
 
-    return FlipCard(
+    return GestureDetector(
+      onHorizontalDragEnd: (d) {
+        if (d.primaryVelocity == null) return;
+        if (d.primaryVelocity! < 0) {
+          audioHandler.skipToNext();
+        } else {
+          audioHandler.skipToPrevious();
+        }
+      },
+      onVerticalDragEnd: (d) {
+        if (d.primaryVelocity != null && d.primaryVelocity! > 300) {
+          Navigator.of(context).maybePop();
+        }
+      },
+      child: FlipCard(
       rotateSide: RotateSide.right,
       onTapFlipping:
           !offlineMode.value && !(metadata.extras?['isLive'] ?? false),
@@ -73,10 +88,10 @@ class NowPlayingArtwork extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
           boxShadow: [
             BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.15),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-              spreadRadius: 2,
+              color: colorScheme.primary.withValues(alpha: 0.35),
+              blurRadius: 32,
+              offset: const Offset(0, 12),
+              spreadRadius: 4,
             ),
           ],
         ),
@@ -107,15 +122,16 @@ class NowPlayingArtwork extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius),
           boxShadow: [
             BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.15),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-              spreadRadius: 2,
+              color: colorScheme.primary.withValues(alpha: 0.35),
+              blurRadius: 32,
+              offset: const Offset(0, 12),
+              spreadRadius: 4,
             ),
           ],
         ),
         child: _LyricsView(metadata: metadata),
       ),
+    ),
     );
   }
 }
@@ -296,6 +312,8 @@ class _AudioQualityBadgeState extends State<_AudioQualityBadge> {
         final info = snapshot.data;
         if (info == null) return const SizedBox.shrink();
 
+        final ytid = widget.metadata.extras?['ytid']?.toString();
+        final downloaded = ytid != null && isSongAlreadyOffline(ytid);
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
@@ -303,7 +321,9 @@ class _AudioQualityBadgeState extends State<_AudioQualityBadge> {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            '${info.bitrateKbps} kbps • ${info.codec}',
+            downloaded
+                ? '${info.bitrateKbps} kbps • ${info.codec} • Downloaded'
+                : '${info.bitrateKbps} kbps • ${info.codec}',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 11,
