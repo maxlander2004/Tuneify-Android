@@ -23,7 +23,7 @@ jobs:
       - run: flutter pub get
       - run: flutter build apk --release --flavor github
       - name: Rename the APK
-        run: cp build/app/outputs/flutter-apk/app-github-release.apk Tuneify-1.2.1.apk
+        run: cp build/app/outputs/flutter-apk/app-github-release.apk Tuneify-1.2.2.apk
       - uses: actions/upload-artifact@v4
         with:
           name: app-release-apk
@@ -32,4 +32,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.2.1 Tuneify-1.2.1.apk --title "v1.2.1" --notes "Tuneify v1.2.1" || gh release upload v1.2.1 Tuneify-1.2.1.apk --clobber
+          gh release create v1.2.2 Tuneify-1.2.2.apk --title "v1.2.2" --notes "Tuneify v1.2.2" || gh release upload v1.2.2 Tuneify-1.2.2.apk --clobber
