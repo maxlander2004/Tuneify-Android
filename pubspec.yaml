@@ -5,7 +5,7 @@ repository: https://github.com/maxlander2004/Tuneify-Android
 issue_tracker: https://github.com/maxlander2004/Tuneify-Android/issues
 
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: '>=3.14.0 <4.0.0'
@@ -73,6 +73,3 @@ flutter:
     - family: paytoneOne
       fonts:
         - asset: assets/fonts/paytone/PaytoneOne-Regular.ttf
-    - family: Figtree
-      fonts:
-        - asset: assets/fonts/figtree/Figtree.ttf
