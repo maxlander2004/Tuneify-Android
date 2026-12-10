@@ -59,7 +59,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
       body: tg.ArtworkGradient(
         songId: audioHandler.mediaItem.valueOrNull?.id,
         color: const Color(0xFF1DB954),
-        opacity: 0.35,
+        opacity: 0.45,
         child: SafeArea(
           child: StreamBuilder<MediaItem?>(
             stream: audioHandler.mediaItem,
@@ -212,10 +212,10 @@ class _MobileLayout extends StatelessWidget {
     final isLive = metadata.extras?['isLive'] ?? false;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         children: [
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Expanded(
             flex: 5,
             child: Center(

@@ -57,10 +57,10 @@ class NowPlayingArtwork extends StatelessWidget {
         : isLandscape
         ? screenHeight * 0.45
         : screenWidth < 360
-        ? screenWidth * 0.82
+        ? screenWidth * 0.88
         : screenWidth < 600
-        ? screenWidth * 0.85
-        : screenWidth * 0.70;
+        ? screenWidth * 0.92
+        : screenWidth * 0.78;
 
     const borderRadius = 8.0;
 

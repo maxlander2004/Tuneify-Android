@@ -36,12 +36,12 @@ import 'package:musify/widgets/artist_bar.dart';
 import 'package:musify/widgets/custom_bar.dart';
 import 'package:musify/widgets/custom_search_bar.dart';
 import 'package:musify/widgets/mini_player_bottom_space.dart';
-import 'package:musify/widgets/playlist_bar.dart';
 import 'package:musify/widgets/radio_station_card.dart';
 import 'package:musify/widgets/section_title.dart';
 import 'package:musify/widgets/song_bar.dart';
 import 'package:musify/widgets/tuneify/tuneify_chip_row.dart';
 import 'package:musify/widgets/tuneify/tuneify_section_header.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:musify/widgets/tuneify/tuneify_skeleton.dart';
 
 // Global notifier so the search history stays reactive across the app.
@@ -661,48 +661,22 @@ class _SearchPageState extends State<SearchPage> {
           if (results.albums.isEmpty && _loading.value)
             _skeletonRows(3)
           else if (results.albums.isNotEmpty)
-            ..._section<dynamic>(
-              title: l10n.albums,
-              icon: FluentIcons.album_24_filled,
-              color: primaryColor,
-              items: results.albums,
-              limit: limit,
-              itemBuilder: (album, index, borderRadius) => PlaylistBar(
-                key: listItemKey('search_album', index, album),
-                album['title'],
-                playlistId: album['ytid'],
-                playlistArtwork: album['image'],
-                cubeIcon: FluentIcons.cd_16_filled,
-                isAlbum: true,
-                borderRadius: borderRadius,
-              ),
-              onSeeAll: showAll
-                  ? () => setState(() => _selectedFilter = 3)
-                  : null,
+            _buildAlbumShelf(
+              results.albums,
+              showAll,
+              l10n.albums,
+              primaryColor,
             ),
         ],
         if (showPlaylists) ...[
           if (results.playlists.isEmpty && _loading.value)
             _skeletonRows(3)
           else if (results.playlists.isNotEmpty)
-            ..._section<dynamic>(
-              title: l10n.playlists,
-              icon: FluentIcons.text_bullet_list_24_filled,
-              color: primaryColor,
-              items: results.playlists,
-              limit: limit,
-              padLast: true,
-              itemBuilder: (playlist, index, borderRadius) => PlaylistBar(
-                key: listItemKey('search_playlist', index, playlist),
-                playlist['title'],
-                playlistId: playlist['ytid'],
-                playlistArtwork: playlist['image'],
-                cubeIcon: FluentIcons.apps_list_24_filled,
-                borderRadius: borderRadius,
-              ),
-              onSeeAll: showAll
-                  ? () => setState(() => _selectedFilter = 4)
-                  : null,
+            _buildPlaylistShelf(
+              results.playlists,
+              showAll,
+              l10n.playlists,
+              primaryColor,
             ),
         ],
         if (showAll && results.radios.isNotEmpty) ...[
@@ -719,6 +693,166 @@ class _SearchPageState extends State<SearchPage> {
             ),
           ),
         ],
+      ],
+    );
+  }
+
+  Widget _buildAlbumShelf(
+    List<dynamic> items,
+    bool showAll,
+    String title,
+    Color color,
+  ) {
+    final list = items.take(10).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TuneifySectionHeader(title: title),
+        SizedBox(
+          height: 150,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: list.length,
+            itemBuilder: (context, index) {
+              final album = list[index] is Map
+                  ? Map<String, dynamic>.from(list[index])
+                  : <String, dynamic>{};
+              final id = album['ytid']?.toString() ?? '';
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: GestureDetector(
+                  onTap: () {
+                    if (id.isNotEmpty) {
+                      context.push('/home/album/${Uri.encodeComponent(id)}');
+                    }
+                  },
+                  child: SizedBox(
+                    width: 110,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: CachedNetworkImage(
+                            imageUrl: album['image']?.toString() ?? '',
+                            width: 110,
+                            height: 110,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => Container(
+                              width: 110,
+                              height: 110,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHigh,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          album['title']?.toString() ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        if (showAll && items.length > 5)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => setState(() => _selectedFilter = 3),
+              child: const Text('See all'),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildPlaylistShelf(
+    List<dynamic> items,
+    bool showAll,
+    String title,
+    Color color,
+  ) {
+    final list = items.take(10).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TuneifySectionHeader(title: title),
+        SizedBox(
+          height: 150,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: list.length,
+            itemBuilder: (context, index) {
+              final playlist = list[index] is Map
+                  ? Map<String, dynamic>.from(list[index])
+                  : <String, dynamic>{};
+              final id = playlist['ytid']?.toString() ?? '';
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: GestureDetector(
+                  onTap: () {
+                    if (id.isNotEmpty) {
+                      context.push('/home/playlist/${Uri.encodeComponent(id)}');
+                    }
+                  },
+                  child: SizedBox(
+                    width: 110,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: CachedNetworkImage(
+                            imageUrl: playlist['image']?.toString() ?? '',
+                            width: 110,
+                            height: 110,
+                            fit: BoxFit.cover,
+                            errorWidget: (_, __, ___) => Container(
+                              width: 110,
+                              height: 110,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHigh,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          playlist['title']?.toString() ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        if (showAll && items.length > 5)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => setState(() => _selectedFilter = 4),
+              child: const Text('See all'),
+            ),
+          ),
       ],
     );
   }

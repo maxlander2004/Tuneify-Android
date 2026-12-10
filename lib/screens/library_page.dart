@@ -23,6 +23,7 @@ import 'dart:async';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:musify/constants/app_constants.dart';
 import 'package:musify/extensions/l10n.dart';
 import 'package:musify/main.dart' show logger;
@@ -52,6 +53,7 @@ class LibraryPage extends StatefulWidget {
 
 class _LibraryPageState extends State<LibraryPage> {
   int _selectedFilter = 0; // 0 All,1 Playlists,2 Folders,3 Artists
+  bool _gridView = false;
 
   @override
   Widget build(BuildContext context) {
@@ -139,6 +141,57 @@ class _LibraryPageState extends State<LibraryPage> {
           userOfflineSongs,
         ]),
         builder: (context, _) {
+          final hasContent =
+              pinnedPlaylistIds.value.isNotEmpty ||
+              userCustomPlaylists.value.isNotEmpty ||
+              userPlaylistFolders.value.isNotEmpty ||
+              userPlaylists.value.isNotEmpty ||
+              getLikedPlaylistItems().isNotEmpty ||
+              getLikedArtistItems().isNotEmpty ||
+              offlinePlaylistService.offlinePlaylists.value.isNotEmpty ||
+              userOfflineSongs.value.isNotEmpty;
+          if (!hasContent) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      FluentIcons.library_24_regular,
+                      size: 56,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Your library is empty',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Create your first playlist to get started.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (!offlineMode.value)
+                      FilledButton.icon(
+                        onPressed: () => showCreatePlaylistDialog(context),
+                        icon: const Icon(FluentIcons.add_24_regular),
+                        label: const Text('Create playlist'),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          }
           return CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
@@ -156,6 +209,14 @@ class _LibraryPageState extends State<LibraryPage> {
                             letterSpacing: -0.8,
                           ),
                         ),
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          _gridView
+                              ? FluentIcons.list_24_regular
+                              : FluentIcons.grid_24_regular,
+                        ),
+                        onPressed: () => setState(() => _gridView = !_gridView),
                       ),
                       if (!offlineMode.value)
                         IconButton(
@@ -433,6 +494,86 @@ class _LibraryPageState extends State<LibraryPage> {
     bool hasItemsAfter = false,
     bool hasItemsBefore = false,
   }) {
+    if (_gridView) {
+      return SliverPadding(
+        padding: hasItemsAfter ? EdgeInsets.zero : commonListViewBottomPadding,
+        sliver: SliverGrid.builder(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 0.78,
+          ),
+          itemCount: playlists.length,
+          itemBuilder: (BuildContext context, index) {
+            final playlist = playlists[index];
+            final id = playlist['ytid']?.toString() ?? '';
+            final title = playlist['title']?.toString() ?? '';
+            final image = playlist['image']?.toString();
+            final isArtist =
+                playlist is Map && playlist['source']?.toString() == 'youtube-artist';
+            final isFolder =
+                playlist is Map && PlaylistUtils.isFolder(playlist);
+            return GestureDetector(
+              onTap: () {
+                if (isFolder) {
+                  NavigationManager.router.push(
+                    '/home/folder/${playlist['id']}/${Uri.encodeComponent(title)}',
+                  );
+                  return;
+                }
+                if (id.isEmpty) return;
+                if (isArtist) {
+                  NavigationManager.router.push(
+                    NavigationManager.artistPath(context, id),
+                    extra: playlist,
+                  );
+                  return;
+                }
+                NavigationManager.router.push('/home/playlist/$id');
+              },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: image != null && image.isNotEmpty
+                        ? CachedNetworkImage(
+                            imageUrl: image,
+                            width: double.infinity,
+                            height: 120,
+                            fit: BoxFit.cover,
+                          )
+                        : Container(
+                            height: 120,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHigh,
+                            child: Icon(
+                              FluentIcons.music_note_1_24_filled,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    }
     return SliverPadding(
       padding: hasItemsAfter ? EdgeInsets.zero : commonListViewBottomPadding,
       sliver: SliverList.builder(
